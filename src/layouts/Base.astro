@@ -50,7 +50,6 @@ const year = new Date().getFullYear();
         </a>
         <nav class="site-nav" id="site-nav" aria-label="Основное меню">
           {nav.map((n) => <a href={`${home}${n.href}`}>{n.label}</a>)}
-          <a class="btn btn--accent nav-cta" href={`${home}#contacts`}>Консультация</a>
         </nav>
         <div class="header-tools">
           <a class="btn btn--accent header-cta" href={`${home}#contacts`}>Консультация</a>
@@ -146,7 +145,11 @@ const year = new Date().getFullYear();
           }),
           { threshold: 0.1, rootMargin: "0px 0px -6% 0px" },
         );
-        items.forEach((el) => io.observe(el));
+        // Anything already on the first screen shows at once: the observer's margin would leave it blank until a scroll.
+        items.forEach((el) => {
+          if (el.getBoundingClientRect().top < innerHeight) el.classList.add("is-in");
+          else io.observe(el);
+        });
       } else {
         items.forEach((el) => el.classList.add("is-in"));
       }
@@ -165,7 +168,6 @@ const year = new Date().getFullYear();
       .site-nav { display: flex; align-items: center; gap: var(--space-300); margin-left: auto; }
       .site-nav a:not(.btn) { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--muted); transition: color 0.2s; }
       .site-nav a:not(.btn):hover { color: var(--ink); }
-      .nav-cta { display: none; }
       .header-tools { display: flex; align-items: center; gap: var(--space-75); }
       .header-cta { min-height: 40px; padding: 0 var(--space-200); font-size: 14px; }
       .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius); border: 1px solid var(--field-line); background: transparent; cursor: pointer; }
@@ -175,7 +177,9 @@ const year = new Date().getFullYear();
 
       @media (max-width: 960px) {
         .nav-toggle { display: grid; }
-        .header-cta { display: none; }
+        /* The main action stays in the header on phones, next to the menu button. */
+        .header-row { gap: var(--space-100); }
+        .header-cta { padding: 0 var(--space-100); }
         .header-tools { margin-left: auto; }
         .site-nav {
           position: fixed; inset: var(--header-h) 0 0 0; margin: 0; z-index: 40;
@@ -184,11 +188,16 @@ const year = new Date().getFullYear();
           opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
         }
         .site-nav a:not(.btn) { font-family: var(--serif); font-size: 24px; color: var(--ink); padding: var(--space-100) 0; border-bottom: 1px solid var(--line); }
-        .nav-cta { display: inline-flex; margin-top: var(--space-300); }
         :global(body.nav-open) .site-nav { opacity: 1; visibility: visible; transform: none; }
         :global(body.nav-open) { overflow: hidden; }
         :global(body.nav-open) :global(.i-open) { display: none; }
         :global(body.nav-open) :global(.i-close) { display: block; }
+      }
+
+      @media (max-width: 400px) {
+        .brand { font-size: 17px; gap: var(--space-50); }
+        .brand img { width: 32px; height: 32px; }
+        .header-cta { font-size: 13px; }
       }
 
       .site-footer { background: var(--plate); color: var(--plate-ink); padding: var(--space-700) 0 var(--space-300); border-top: 1px solid var(--plate-line); }
