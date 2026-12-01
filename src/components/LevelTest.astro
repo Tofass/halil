@@ -14,74 +14,78 @@ const payload = JSON.stringify({
 const letters = ["A", "B", "C", "D", "E"];
 const first = questions[0];
 ---
-<div class="sheet" id="level" data-lt={payload} aria-labelledby="level-title">
-  <div class="sheet-head">
-    <h2 id="level-title">Какой у вас уровень? Узнайте за 2 минуты</h2>
-    <p>Восемь коротких задач по логике и математике, как на TR-YÖS. Результат — ориентир, не официальный балл.</p>
-    <span class="sheet-count" aria-live="polite">Вопрос 1 из {questions.length}</span>
-  </div>
-
-  <div class="sheet-task">
-    <div class="sheet-ask">
-      <h3 class:list={["sheet-q", { "is-long": first.q.length > 44 }]}>{first.q}</h3>
-      <img class="sheet-fig" alt={first.alt ?? ""} src={first.img ? url(first.img) : undefined} hidden={!first.img} width="300" height="270" />
+<section class="level" id="level" aria-labelledby="level-title">
+  <div class="container level-grid">
+    <div class="level-head" data-reveal>
+      <h2 id="level-title">Какой у вас уровень? Узнайте за 2 минуты</h2>
+      <p>Восемь коротких задач по логике и математике, как на TR-YÖS. Результат — ориентир, не официальный балл.</p>
     </div>
-    <div class="sheet-opts" role="group" aria-label="Варианты ответа">
-      {first.options.map((text, idx) => (
-        <button class="sheet-opt" type="button" data-idx={idx}>
-          <span class="bubble" aria-hidden="true">{letters[idx]}</span><span>{text}</span>
-        </button>
-      ))}
+
+    <div class="lt" data-lt={payload} data-reveal>
+      <div class="lt-top">
+        <span class="lt-count" aria-live="polite">Вопрос 1 из {questions.length}</span>
+        <div class="lt-bar" role="progressbar" aria-label="Прогресс теста" aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow="0"><i></i></div>
+      </div>
+
+      <div class="lt-step">
+        <h3 class:list={["lt-q", { "is-long": first.q.length > 44 }]}>{first.q}</h3>
+        <img class="lt-fig" alt={first.alt ?? ""} src={first.img ? url(first.img) : undefined} hidden={!first.img} width="300" height="270" />
+      </div>
+      <div class="lt-opts" role="group" aria-label="Варианты ответа">
+        {first.options.map((text, idx) => (
+          <button class="lt-opt" type="button" data-idx={idx}>
+            <span class="lt-letter" aria-hidden="true">{letters[idx]}</span><span>{text}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="lt-result" aria-live="polite" hidden>
+        <p class="lt-score"></p>
+        <h3 class="lt-level"></h3>
+        <p class="lt-text"></p>
+        <div class="lt-pick"><span></span><b></b></div>
+        <div class="lt-actions">
+          <a class="btn btn--primary lt-cta" href="#contacts">Оставить заявку <Icon name="arrow" /></a>
+          <button class="btn lt-again" type="button">Пройти заново</button>
+        </div>
+      </div>
     </div>
   </div>
-
-  <div class="sheet-result" aria-live="polite" hidden>
-    <p class="sheet-score"></p>
-    <h3 class="sheet-level"></h3>
-    <p class="sheet-text"></p>
-    <div class="sheet-pick"><span></span><b></b></div>
-    <div class="sheet-actions">
-      <a class="btn btn--primary sheet-cta" href="#contacts">Оставить заявку <Icon name="arrow" /></a>
-      <button class="btn sheet-again" type="button">Пройти заново</button>
-    </div>
-  </div>
-
-  <ol class="sheet-form" role="progressbar" aria-label="Бланк ответов" aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow="0">
-    <li class="sheet-form-head" aria-hidden="true"><span></span>{letters.map((l) => <b>{l}</b>)}</li>
-    {questions.map((_, i) => (
-      <li class:list={["sheet-row", { "is-now": i === 0 }]}><span>{i + 1}</span>{letters.map(() => <i></i>)}</li>
-    ))}
-  </ol>
-</div>
+</section>
 
 <script>
   type Q = { q: string; options: string[]; answer: number; img?: string; alt?: string };
   type L = { min: number; title: string; text: string; pack: string };
-  const root = document.querySelector<HTMLElement>(".sheet")!;
+  const root = document.querySelector<HTMLElement>(".lt")!;
   const { questions, levels, options } = JSON.parse(root.dataset.lt!) as {
     questions: Q[]; levels: L[]; options: Record<string, { label: string; price: string }>;
   };
   const letters = ["A", "B", "C", "D", "E"];
 
-  const count = root.querySelector<HTMLElement>(".sheet-count")!;
-  const formEl = root.querySelector<HTMLElement>(".sheet-form")!;
-  const rows = [...formEl.querySelectorAll<HTMLElement>("li.sheet-row")];
-  const task = root.querySelector<HTMLElement>(".sheet-task")!;
-  const qEl = root.querySelector<HTMLElement>(".sheet-q")!;
-  const figEl = root.querySelector<HTMLImageElement>(".sheet-fig")!;
-  const optsEl = root.querySelector<HTMLElement>(".sheet-opts")!;
-  const result = root.querySelector<HTMLElement>(".sheet-result")!;
-  const cta = root.querySelector<HTMLAnchorElement>(".sheet-cta")!;
+  const count = root.querySelector<HTMLElement>(".lt-count")!;
+  const bar = root.querySelector<HTMLElement>(".lt-bar")!;
+  const fill = bar.querySelector<HTMLElement>("i")!;
+  const top = root.querySelector<HTMLElement>(".lt-top")!;
+  const step = root.querySelector<HTMLElement>(".lt-step")!;
+  const qEl = root.querySelector<HTMLElement>(".lt-q")!;
+  const figEl = root.querySelector<HTMLImageElement>(".lt-fig")!;
+  const optsEl = root.querySelector<HTMLElement>(".lt-opts")!;
+  const result = root.querySelector<HTMLElement>(".lt-result")!;
+  const cta = root.querySelector<HTMLAnchorElement>(".lt-cta")!;
 
   let i = 0;
   let score = 0;
   let locked = false;
 
+  const progress = (done: number) => {
+    fill.style.transform = `scaleX(${done / questions.length})`;
+    bar.setAttribute("aria-valuenow", String(done));
+  };
+
   function render() {
     const cur = questions[i];
     count.textContent = `Вопрос ${i + 1} из ${questions.length}`;
-    formEl.setAttribute("aria-valuenow", String(i));
-    rows.forEach((r, j) => r.classList.toggle("is-now", j === i));
+    progress(i);
     qEl.textContent = cur.q;
     qEl.classList.toggle("is-long", cur.q.length > 44);
     figEl.hidden = !cur.img;
@@ -90,15 +94,15 @@ const first = questions[0];
       ...cur.options.map((text, idx) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "sheet-opt";
+        b.className = "lt-opt";
         b.dataset.idx = String(idx);
-        const bubble = document.createElement("span");
-        bubble.className = "bubble";
-        bubble.setAttribute("aria-hidden", "true");
-        bubble.textContent = letters[idx];
+        const letter = document.createElement("span");
+        letter.className = "lt-letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = letters[idx];
         const label = document.createElement("span");
         label.textContent = text;
-        b.append(bubble, label);
+        b.append(letter, label);
         return b;
       }),
     );
@@ -106,44 +110,44 @@ const first = questions[0];
 
   // One listener for the options printed in the page and the ones drawn later.
   optsEl.addEventListener("click", (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".sheet-opt");
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".lt-opt");
     if (!btn || locked) return;
     locked = true;
-    const idx = Number(btn.dataset.idx);
-    if (idx === questions[i].answer) score++;
+    if (Number(btn.dataset.idx) === questions[i].answer) score++;
     btn.classList.add("is-picked");
-    rows[i].querySelectorAll("i")[idx]?.classList.add("is-on");
+    progress(i + 1);
     setTimeout(() => {
       locked = false;
       i++;
       if (i < questions.length) render();
       else finish();
-    }, 320);
+    }, 360);
   });
 
   function finish() {
-    formEl.setAttribute("aria-valuenow", String(questions.length));
-    rows.forEach((r) => r.classList.remove("is-now"));
     const level = [...levels].reverse().find((l) => score >= l.min)!;
     const pack = options[level.pack];
-    task.hidden = true;
-    count.hidden = true;
+    top.hidden = true;
+    step.hidden = true;
+    optsEl.hidden = true;
     result.hidden = false;
-    result.querySelector(".sheet-score")!.textContent = `${score} из ${questions.length}`;
-    result.querySelector(".sheet-level")!.textContent = level.title;
-    result.querySelector(".sheet-text")!.textContent = level.text;
-    result.querySelector(".sheet-pick span")!.textContent = pack.label;
-    result.querySelector(".sheet-pick b")!.textContent = pack.price;
+    result.querySelector(".lt-score")!.textContent = `${score} из ${questions.length}`;
+    result.querySelector(".lt-level")!.textContent = level.title;
+    result.querySelector(".lt-text")!.textContent = level.text;
+    result.querySelector(".lt-pick span")!.textContent = pack.label;
+    result.querySelector(".lt-pick b")!.textContent = pack.price;
     cta.dataset.pack = level.pack;
     cta.dataset.note = `Мини-тест: ${score} из ${questions.length}, ${level.title.toLowerCase()}.`;
+    // The card gets shorter at the result, so bring its top back into view if it slipped under the header.
+    if (root.getBoundingClientRect().top < 80) root.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
-  root.querySelector(".sheet-again")!.addEventListener("click", () => {
+  root.querySelector(".lt-again")!.addEventListener("click", () => {
     i = 0; score = 0;
-    rows.forEach((r) => r.querySelectorAll("i").forEach((b) => b.classList.remove("is-on")));
     result.hidden = true;
-    task.hidden = false;
-    count.hidden = false;
+    top.hidden = false;
+    step.hidden = false;
+    optsEl.hidden = false;
     render();
   });
 </script>

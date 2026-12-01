@@ -8,11 +8,11 @@
   --color-whatsapp: oklch(50% 0.12 153); --color-whatsapp-2: oklch(43% 0.11 153); --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1360px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(98.2% 0.011 88); --color-paper-2: oklch(95.4% 0.016 86); --color-paper-3: oklch(92% 0.02 84);
+  --color-paper: oklch(97.6% 0.013 85); --color-paper-2: oklch(95% 0.018 82); --color-paper-3: oklch(91.5% 0.022 80); --color-surface: oklch(99.4% 0.005 85);
   --color-ink: oklch(17% 0.008 60); --color-ink-2: oklch(30% 0.01 60); --color-muted: oklch(43% 0.012 60);
-  --color-rule: oklch(17% 0.008 60 / 0.18); --color-field: oklch(17% 0.008 60 / 0.5);
+  --color-rule: oklch(17% 0.008 60 / 0.1); --color-on-photo: oklch(97.6% 0.013 85); --color-photo-shade: oklch(16% 0.02 50); --color-field: oklch(17% 0.008 60 / 0.5);
   --color-accent: oklch(37% 0.135 17); --color-accent-2: oklch(31% 0.12 17); --color-accent-ink: oklch(98.2% 0.011 88); --color-accent-wash: oklch(37% 0.135 17 / 0.08); --color-focus: oklch(37% 0.135 17);
-  --font-display: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif; --font-body: "Golos Text", ui-sans-serif, system-ui, sans-serif; --font-outlier: "PT Serif", ui-serif, serif;
-  --radius-card: 2px; --radius-input: 2px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
-  --tracking-display: -0.005em; --header-h: 68px; --rule-bold: 2px;
+  --font-display: "Prata", "Iowan Old Style", Georgia, serif; --font-body: "Golos Text", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-display);
+  --radius-card: 24px; --radius-soft: 16px; --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px oklch(20% 0.02 60 / 0.04), 0 18px 40px -18px oklch(20% 0.02 60 / 0.16);
+  --tracking-display: -0.01em; --header-h: 72px; --rule-bold: 2px;
 }

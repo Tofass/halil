@@ -32,7 +32,7 @@ const year = new Date().getFullYear();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&family=Golos+Text:wght@400;600&family=PT+Serif&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Prata&family=Golos+Text:wght@400;500;600&display=swap"
     />
     <script is:inline>document.documentElement.classList.add("js");</script>
     <style is:global>html { overflow-x: clip; } body { overflow-x: clip; }</style>
@@ -44,7 +44,8 @@ const year = new Date().getFullYear();
     <header class="site-header">
       <div class="container header-row">
         <a class="brand" href={home} aria-label="FahriYOS.EDU — на главную">
-          <img src={url("assets/mark.png")} alt="" width="618" height="504" />
+          <img class="brand-mark" src={url("assets/mark.png")} alt="" width="618" height="504" />
+          <img class="brand-mark brand-mark--light" src={url("assets/mark-light.png")} alt="" width="618" height="504" />
           <span>FahriYOS.EDU</span>
         </a>
         <nav class="site-nav" id="site-nav" aria-label="Основное меню">
@@ -137,6 +138,27 @@ const year = new Date().getFullYear();
         }, { threshold: 0.15 });
         ["contacts", "level"].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
       }
+
+      // The header sits over the photograph until the visitor scrolls past the top.
+      const header = document.querySelector(".site-header");
+      const calm = matchMedia("(prefers-reduced-motion: reduce)");
+      const photo = document.querySelector<HTMLElement>(".hero-photo");
+      let ticking = false;
+      const onScroll = () => {
+        ticking = false;
+        header?.classList.toggle("is-solid", scrollY > 24);
+        // A slow drift of the photograph, transform only, and only on the first screen.
+        if (photo && !calm.matches && scrollY < innerHeight * 1.2) photo.style.transform = `translate3d(0, ${scrollY * 0.18}px, 0)`;
+      };
+      addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+      onScroll();
+
+      // One reveal per block, once; anything already on screen shows at once.
+      const items = document.querySelectorAll("[data-reveal]");
+      if ("IntersectionObserver" in window && !calm.matches) {
+        const rv = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); rv.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+        items.forEach((el) => (el.getBoundingClientRect().top < innerHeight ? el.classList.add("is-in") : rv.observe(el)));
+      } else items.forEach((el) => el.classList.add("is-in"));
     </script>
   </body>
 </html>

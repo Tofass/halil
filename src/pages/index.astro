@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
+import LevelTest from "../components/LevelTest.astro";
 import Path from "../components/Path.astro";
 import Packages from "../components/Packages.astro";
 import Tryos from "../components/Tryos.astro";
@@ -39,6 +40,7 @@ const schema = {
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
   <Hero />
+  <LevelTest />
   <Tryos />
   <Path />
   <Packages />
