@@ -4,55 +4,47 @@ import { tryos } from "../data/content";
 import { url } from "../data/site";
 
 const total = tryos.split.reduce((s, x) => s + x.count, 0);
+const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "тема" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "темы" : "тем");
 ---
-<section class="section" id="tryos" aria-labelledby="tryos-title">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">05 / Экзамен</span>
+<section class="section section--band" id="tryos" aria-labelledby="tryos-title">
+  <div class="container">
+    <div class="head">
       <h2 id="tryos-title">Что нужно знать о TR-YÖS</h2>
       <p>Вступительный экзамен для иностранных абитуриентов. Его результаты используют турецкие университеты при приёме.</p>
     </div>
 
-    <div class="card tryos-exam reveal">
-      <div class="tryos-numbers">
-        <dl class="facts">
-          {tryos.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-        </dl>
+    <dl class="facts">
+      {tryos.facts.map((f) => <div><dd class="figure">{f.value}</dd><dt>{f.label}</dt></div>)}
+    </dl>
+
+    <div class="exam-grid">
+      <div class="exam-plan">
         <div class="split" role="img" aria-label={tryos.split.map((s) => `${s.label}: ${s.count}`).join(", ")}>
           {tryos.split.map((s, i) => <span class={`seg seg-${i}`} style={`flex:${s.count}`}></span>)}
         </div>
         <ul class="split-legend">
           {tryos.split.map((s, i) => (
-            <li><i class={`seg-${i}`}></i>{s.label} <b>{s.count}</b> <span class="muted">({Math.round((s.count / total) * 100)}%)</span></li>
+            <li style={`flex:${s.count}`}><i class={`seg-${i}`}></i><span>{s.label} <b class="num">{s.count}</b> <span class="muted">({Math.round((s.count / total) * 100)}%)</span></span></li>
           ))}
         </ul>
+
+        <h3 class="exam-sub">Программа экзамена по темам</h3>
+        <div class="topics">
+          {tryos.topics.map((t, i) => (
+            <details class="topic" open={i === 0}>
+              <summary><span>{t.title}</span><span class="topic-n num">{t.items.length > 1 ? `${t.items.length} ${plural(t.items.length)}` : ""}</span><Icon name="plus" class="plus" /></summary>
+              <p>{t.items.join(", ")}.</p>
+            </details>
+          ))}
+        </div>
       </div>
+
       <div class="lessons">
         <h3>Как проходят наши занятия</h3>
-        <p class="muted">Группы до 5 человек: 3 урока в неделю и 1 бесплатное общее занятие по логике. Записи уроков, пробные тесты и разбор ошибок.</p>
-        <a class="btn btn--accent" href="#contacts" data-pack="prep">Записаться на подготовку <Icon name="arrow" /></a>
-        <a class="more" href={url("faq-tryos.html")}>Все вопросы о TR-YÖS <Icon name="arrow" /></a>
+        <p>Группы до 5 человек: 3 урока в неделю и 1 бесплатное общее занятие по логике. Записи уроков, пробные тесты и разбор ошибок.</p>
+        <a class="btn btn--primary" href="#contacts" data-pack="prep">Записаться на подготовку <Icon name="arrow" /></a>
+        <a class="link" href={url("faq-tryos.html")}>Все вопросы о TR-YÖS</a>
       </div>
     </div>
   </div>
 </section>
-
-<style>
-  .tryos-exam { padding: var(--space-300); display: grid; gap: var(--space-400); align-items: start; }
-  @media (min-width: 860px) { .tryos-exam { grid-template-columns: 1fr 1fr; gap: var(--space-600); padding: var(--space-400); } }
-  .facts { margin: 0 0 var(--space-300); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-100); }
-  .facts div { display: flex; flex-direction: column-reverse; }
-  .facts dd { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1; color: var(--ink); }
-  .facts dt { font-size: 14px; color: var(--muted); margin-top: var(--space-50); }
-  .split { display: flex; gap: var(--space-25); height: 14px; border-radius: 0; overflow: hidden; }
-  .seg-0 { background: var(--ink); }
-  .seg-1 { background: color-mix(in srgb, var(--ink) 55%, var(--surface)); }
-  .seg-2 { background: color-mix(in srgb, var(--ink) 25%, var(--surface)); }
-  .split-legend { list-style: none; margin-top: var(--space-100); display: flex; flex-wrap: wrap; gap: var(--space-75) var(--space-200); font-size: 14px; }
-  .split-legend li { display: flex; align-items: center; gap: var(--space-75); }
-  .split-legend i { width: 10px; height: 10px; border-radius: 0; }
-  .lessons { display: grid; gap: var(--space-100); justify-items: start; }
-  .lessons h3 { font-size: 20px; }
-  .more { display: inline-flex; align-items: center; gap: var(--space-75); font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: var(--space-50); }
-  .more :global(svg) { width: 16px; height: 16px; }
-</style>

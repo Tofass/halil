@@ -15,10 +15,9 @@ export const socials = [
 ];
 
 export const nav = [
-  { label: "Путь", href: "#path" },
-  { label: "Услуги", href: "#services" },
-  { label: "Пакеты", href: "#packages" },
   { label: "TR-YÖS", href: "#tryos" },
+  { label: "Путь", href: "#path" },
+  { label: "Пакеты", href: "#packages" },
   { label: "FAQ", href: "#faq" },
   { label: "Контакты", href: "#contacts" },
 ];

@@ -1,27 +1,23 @@
 ---
 import Icon from "./Icon.astro";
 import { requestOptions } from "../data/packages";
-import { WA_DISPLAY, WA_LINK, WA_NUMBER, url } from "../data/site";
+import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, url } from "../data/site";
 ---
 <section class="section" id="contacts" aria-labelledby="contacts-title">
-  <div class="wrap">
-  <div class="contact card reveal">
-    <div class="contact-visual">
+  <div class="container contact">
+    <div class="contact-say">
+      <h2 id="contacts-title">Получите консультацию</h2>
+      <p class="contact-lede">Расскажите о целях — подскажем маршрут, сроки и нужные шаги. Отвечаем в WhatsApp.</p>
+      <a class="btn contact-wa" href={waLink} target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" /> {waDisplay}
+      </a>
       <figure class="contact-photo">
         <img src={url("assets/galata.webp")} alt="Галатская башня на закате" width="832" height="452" loading="lazy" />
         <figcaption>Галатская башня</figcaption>
       </figure>
-      <div class="contact-text">
-      <span class="eyebrow">07 / Контакты</span>
-      <h2 id="contacts-title">Получите консультацию</h2>
-      <p>Расскажите о целях — подскажем маршрут, сроки и нужные шаги. Отвечаем в WhatsApp.</p>
-      <a class="btn btn--light" href={WA_LINK} target="_blank" rel="noopener noreferrer">
-        <Icon name="whatsapp" /> {WA_DISPLAY}
-      </a>
-      </div>
     </div>
 
-    <form class="contact-form" id="contact-form" novalidate data-wa={WA_NUMBER}>
+    <form class="contact-form" id="contact-form" novalidate data-wa={waNumber}>
       <label>
         <span>Пакет или услуга</span>
         <select name="package" required>
@@ -46,11 +42,10 @@ import { WA_DISPLAY, WA_LINK, WA_NUMBER, url } from "../data/site";
         <span>Сообщение</span>
         <textarea name="message" rows="4" placeholder="Страна, класс, желаемая специальность, вопросы"></textarea>
       </label>
-      <button class="btn btn--accent btn--block" type="submit"><Icon name="whatsapp" /> Отправить в WhatsApp</button>
+      <button class="btn btn--primary btn--block" type="submit"><Icon name="whatsapp" /> Отправить в WhatsApp</button>
       <p class="form-status" role="status" hidden></p>
-      <p class="form-hint muted">Откроется WhatsApp с готовым текстом — нажмите «Отправить» в приложении.</p>
+      <p class="form-hint">Откроется WhatsApp с готовым текстом — нажмите «Отправить» в приложении.</p>
     </form>
-  </div>
   </div>
 </section>
 
@@ -109,35 +104,3 @@ import { WA_DISPLAY, WA_LINK, WA_NUMBER, url } from "../data/site";
   });
 </script>
 
-<style>
-  .contact { display: grid; grid-template-columns: 1fr 1.15fr; overflow: hidden; padding: 0; }
-  .contact-visual { display: flex; flex-direction: column; background: var(--plate); color: var(--plate-ink); }
-  .contact-photo { margin: 0; display: flex; flex-direction: column; color: var(--plate-muted); }
-  .contact-photo img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0; }
-  .contact-photo figcaption { padding: var(--space-75) var(--space-300) 0; font-size: 12px; line-height: 16px; }
-  .contact-text { padding: var(--space-300); display: grid; gap: var(--space-100); justify-items: start; }
-  .contact-text .eyebrow { color: var(--plate-muted); }
-  .contact-text h2 { font-size: 24px; line-height: 32px; }
-  .contact-text p { color: var(--plate-muted); max-width: 380px; }
-  .contact-text .btn { margin-top: var(--space-75); }
-
-  .contact-form { padding: var(--space-300); display: grid; gap: var(--space-200); align-content: start; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-200); }
-  label { display: grid; gap: var(--space-50); }
-  label span { font-size: 12px; font-weight: 600; }
-  input, select, textarea {
-    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface);
-    border: 1px solid var(--field-line); border-radius: var(--radius-sm); padding: var(--space-100) var(--space-100); min-height: 48px;
-  }
-  textarea { resize: vertical; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
-  .form-status { padding: var(--space-100) var(--space-100); border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; }
-  .form-status[data-kind="ok"] { background: color-mix(in srgb, #2e8b57 15%, transparent); color: color-mix(in srgb, #2e8b57 80%, var(--ink)); }
-  .form-status[data-kind="err"] { background: color-mix(in srgb, #c0392b 14%, transparent); color: color-mix(in srgb, #c0392b 80%, var(--ink)); }
-  .form-hint { font-size: 12px; }
-
-  @media (max-width: 860px) {
-    .contact { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
-</style>

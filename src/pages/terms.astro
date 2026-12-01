@@ -3,11 +3,11 @@ import Base from "../layouts/Base.astro";
 import { WA_DISPLAY, WA_LINK, url } from "../data/site";
 ---
 <Base title="Условия | FahriYOS.EDU" description="Условия использования сайта и порядок оказания услуг FahriYOS.EDU.">
-  <section class="section">
-    <div class="wrap legal">
-      <a class="back" href={url("/")}>← На главную</a>
-      <h1>Условия</h1>
-      <p class="muted">Что нужно знать об услугах и ценах, указанных на сайте.</p>
+  <section class="section page">
+    <div class="container legal">
+      <a class="link back" href={url("/")}>На главную</a>
+      <h1 class="page-title">Условия</h1>
+      <p class="page-lede">Что нужно знать об услугах и ценах, указанных на сайте.</p>
 
       <h2>Зачисление</h2>
       <p>Мы помогаем с подготовкой, документами и подачей, но зачисление не гарантируем: решение принимает университет и его приёмная комиссия.</p>
@@ -26,11 +26,3 @@ import { WA_DISPLAY, WA_LINK, url } from "../data/site";
   </section>
 </Base>
 
-<style>
-  .legal { max-width: 760px; display: grid; gap: var(--space-200); }
-  .legal h1 { font-size: 30px; line-height: 36px; }
-  @media (min-width: 768px) { .legal h1 { font-size: 48px; line-height: 48px; } }
-  .back { font-weight: 600; font-size: 14px; line-height: 20px; color: var(--ink); text-decoration: underline; text-underline-offset: var(--space-50); }
-  h2 { font-family: var(--sans); font-size: 20px; line-height: 28px; margin-top: var(--space-200); }
-  a:not(.back) { color: var(--ink); text-decoration: underline; text-underline-offset: var(--space-50); }
-</style>
