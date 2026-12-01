@@ -2,11 +2,16 @@
 import Icon from "./Icon.astro";
 import { questions, levels } from "../data/leveltest";
 import { requestOptions } from "../data/packages";
+import { url } from "../data/site";
 
 const options = Object.fromEntries(requestOptions.map((o) => [o.id, { label: o.label, price: o.price }]));
 // The answer key stays in the page data: this is a self-check, not an exam.
-const payload = JSON.stringify({ questions, levels, options });
-const letters = ["A", "B", "C", "D"];
+const payload = JSON.stringify({
+  questions: questions.map((q) => ({ ...q, img: q.img ? url(q.img) : undefined })),
+  levels,
+  options,
+});
+const letters = ["A", "B", "C", "D", "E"];
 const first = questions[0];
 ---
 <div class="sheet" id="level" data-lt={payload} aria-labelledby="level-title">
@@ -17,7 +22,10 @@ const first = questions[0];
   </div>
 
   <div class="sheet-task">
-    <h3 class="sheet-q">{first.q}</h3>
+    <div class="sheet-ask">
+      <h3 class:list={["sheet-q", { "is-long": first.q.length > 44 }]}>{first.q}</h3>
+      <img class="sheet-fig" alt={first.alt ?? ""} src={first.img ? url(first.img) : undefined} hidden={!first.img} width="300" height="270" />
+    </div>
     <div class="sheet-opts" role="group" aria-label="Варианты ответа">
       {first.options.map((text, idx) => (
         <button class="sheet-opt" type="button" data-idx={idx}>
@@ -41,25 +49,26 @@ const first = questions[0];
   <ol class="sheet-form" role="progressbar" aria-label="Бланк ответов" aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow="0">
     <li class="sheet-form-head" aria-hidden="true"><span></span>{letters.map((l) => <b>{l}</b>)}</li>
     {questions.map((_, i) => (
-      <li class:list={["sheet-row", { "is-now": i === 0 }]}><span>{i + 1}</span><i></i><i></i><i></i><i></i></li>
+      <li class:list={["sheet-row", { "is-now": i === 0 }]}><span>{i + 1}</span>{letters.map(() => <i></i>)}</li>
     ))}
   </ol>
 </div>
 
 <script>
-  type Q = { q: string; options: string[]; answer: number };
+  type Q = { q: string; options: string[]; answer: number; img?: string; alt?: string };
   type L = { min: number; title: string; text: string; pack: string };
   const root = document.querySelector<HTMLElement>(".sheet")!;
   const { questions, levels, options } = JSON.parse(root.dataset.lt!) as {
     questions: Q[]; levels: L[]; options: Record<string, { label: string; price: string }>;
   };
-  const letters = ["A", "B", "C", "D"];
+  const letters = ["A", "B", "C", "D", "E"];
 
   const count = root.querySelector<HTMLElement>(".sheet-count")!;
   const formEl = root.querySelector<HTMLElement>(".sheet-form")!;
   const rows = [...formEl.querySelectorAll<HTMLElement>("li.sheet-row")];
   const task = root.querySelector<HTMLElement>(".sheet-task")!;
   const qEl = root.querySelector<HTMLElement>(".sheet-q")!;
+  const figEl = root.querySelector<HTMLImageElement>(".sheet-fig")!;
   const optsEl = root.querySelector<HTMLElement>(".sheet-opts")!;
   const result = root.querySelector<HTMLElement>(".sheet-result")!;
   const cta = root.querySelector<HTMLAnchorElement>(".sheet-cta")!;
@@ -74,6 +83,9 @@ const first = questions[0];
     formEl.setAttribute("aria-valuenow", String(i));
     rows.forEach((r, j) => r.classList.toggle("is-now", j === i));
     qEl.textContent = cur.q;
+    qEl.classList.toggle("is-long", cur.q.length > 44);
+    figEl.hidden = !cur.img;
+    if (cur.img) { figEl.src = cur.img; figEl.alt = cur.alt ?? ""; }
     optsEl.replaceChildren(
       ...cur.options.map((text, idx) => {
         const b = document.createElement("button");

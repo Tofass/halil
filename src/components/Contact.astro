@@ -1,23 +1,28 @@
 ---
 import Icon from "./Icon.astro";
 import { requestOptions } from "../data/packages";
-import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, url } from "../data/site";
+import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, TG_LINK as tgLink, TG_USERNAME as tgUser, url } from "../data/site";
 ---
 <section class="section" id="contacts" aria-labelledby="contacts-title">
   <div class="container contact">
     <div class="contact-say">
       <h2 id="contacts-title">Получите консультацию</h2>
-      <p class="contact-lede">Расскажите о целях — подскажем маршрут, сроки и нужные шаги. Отвечаем в WhatsApp.</p>
-      <a class="btn contact-wa" href={waLink} target="_blank" rel="noopener noreferrer">
-        <Icon name="whatsapp" /> {waDisplay}
-      </a>
+      <p class="contact-lede">Расскажите о целях — подскажем маршрут, сроки и нужные шаги. Отвечаем в WhatsApp и Telegram.</p>
+      <div class="contact-links">
+        <a class="btn" href={waLink} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" /> {waDisplay}
+        </a>
+        <a class="btn" href={tgLink} target="_blank" rel="noopener noreferrer">
+          <Icon name="send" /> @{tgUser}
+        </a>
+      </div>
       <figure class="contact-photo">
         <img src={url("assets/galata.webp")} alt="Галатская башня на закате" width="832" height="452" loading="lazy" />
         <figcaption>Галатская башня</figcaption>
       </figure>
     </div>
 
-    <form class="contact-form" id="contact-form" novalidate data-wa={waNumber}>
+    <form class="contact-form" id="contact-form" novalidate data-wa={waNumber} data-tg={tgLink}>
       <label>
         <span>Пакет или услуга</span>
         <select name="package" required>
@@ -34,17 +39,20 @@ import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, url 
           <input name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" />
         </label>
         <label>
-          <span>Ваш WhatsApp *</span>
-          <input name="contact" type="text" autocomplete="tel" placeholder="+90… или +7…" required />
+          <span>Ваш контакт *</span>
+          <input name="contact" type="text" autocomplete="tel" placeholder="+90… или @username" required />
         </label>
       </div>
       <label>
         <span>Сообщение</span>
         <textarea name="message" rows="4" placeholder="Страна, класс, желаемая специальность, вопросы"></textarea>
       </label>
-      <button class="btn btn--primary btn--block" type="submit"><Icon name="whatsapp" /> Отправить в WhatsApp</button>
+      <div class="send-row">
+        <button class="btn btn--primary" type="submit" value="whatsapp"><Icon name="whatsapp" /> В WhatsApp</button>
+        <button class="btn" type="submit" value="telegram"><Icon name="send" /> В Telegram</button>
+      </div>
       <p class="form-status" role="status" hidden></p>
-      <p class="form-hint">Откроется WhatsApp с готовым текстом — нажмите «Отправить» в приложении.</p>
+      <p class="form-hint">WhatsApp откроется с готовым текстом. В Telegram текст заявки копируется — вставьте его в чат.</p>
     </form>
   </div>
 </section>
@@ -71,6 +79,7 @@ import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, url 
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    const channel = (e as SubmitEvent).submitter instanceof HTMLButtonElement ? (e as SubmitEvent).submitter!.getAttribute("value") : "whatsapp";
     const data = new FormData(form);
     const name = String(data.get("name") || "").trim();
     const contact = String(data.get("contact") || "").trim();
@@ -83,7 +92,7 @@ import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, url 
       return;
     }
     if (!contact) {
-      show("Укажите номер WhatsApp, чтобы мы могли ответить.", "err");
+      show("Укажите номер или @username, чтобы мы могли ответить.", "err");
       form.querySelector<HTMLInputElement>("[name='contact']")!.focus();
       return;
     }
@@ -99,7 +108,17 @@ import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, url 
       `Мой контакт: ${contact}`,
     ].filter(Boolean);
 
-    window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    const text = lines.join("\n");
+    if (channel === "telegram") {
+      // A link to a personal chat cannot prefill the text, so the request is copied to the clipboard first.
+      const copied = navigator.clipboard ? navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false);
+      window.open(form.dataset.tg, "_blank", "noopener");
+      copied.then((ok) => show(ok
+        ? "Telegram открыт, текст заявки скопирован: вставьте его в чат и отправьте."
+        : "Telegram открыт. Напишите в чат свою заявку: скопировать текст автоматически не получилось.", "ok"));
+      return;
+    }
+    window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     show("WhatsApp открыт с текстом заявки. Нажмите «Отправить» в приложении, чтобы мы её получили.", "ok");
   });
 </script>
