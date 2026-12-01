@@ -25,14 +25,14 @@ const scope = [
 const letters = ["A", "B", "C", "D", "E"];
 const options = Object.fromEntries(requestOptions.map((o) => [o.id, { label: o.label, price: o.price }]));
 ---
-<section class="section section--ruled" id="packages" aria-labelledby="packages-title">
+<section class="section section--band" id="packages" aria-labelledby="packages-title">
   <div class="container">
-    <div class="head">
+    <div class="head" data-reveal>
       <h2 id="packages-title">Тарифы сопровождения</h2>
       <p>Пять пакетов и разовые услуги. Пакет 4 объединяет поступление и переезд онлайн — пакеты 2 и 3 вместе за $600 вместо $700.</p>
     </div>
 
-    <div class="fees-grid">
+    <div class="fees-grid" data-reveal>
       <form class="quiz" id="quiz" data-options={JSON.stringify(options)} aria-labelledby="quiz-title">
         <h3 id="quiz-title">Не знаете, что выбрать? Ответьте на два вопроса</h3>
         <p class="quiz-lede">Подскажем подходящий вариант. Это ориентир — точный план составим на консультации.</p>

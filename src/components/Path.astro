@@ -4,13 +4,13 @@ import { url } from "../data/site";
 ---
 <section class="section" id="path" aria-labelledby="path-title">
   <div class="container">
-    <div class="head">
+    <div class="head" data-reveal>
       <h2 id="path-title">Путь от первой консультации до жизни в Турции</h2>
       <p>Пять шагов. На каждом видно, что делаете вы и в чём помогаем мы.</p>
     </div>
 
     <div class="path-grid">
-      <figure class="path-photo">
+      <figure class="path-photo" data-reveal>
         <picture>
           <source media="(max-width: 760px)" srcset={url("assets/hero-960.webp")} />
           <img src={url("assets/hero.webp")} alt="Галатский мост и мечеть Йени-Джами на закате" width="1920" height="1200" loading="lazy" />
@@ -18,7 +18,7 @@ import { url } from "../data/site";
         <figcaption>Стамбул. Галатский мост и мечеть Йени-Джами</figcaption>
       </figure>
 
-      <ol class="steps">
+      <ol class="steps" data-reveal>
         {steps.map((s, i) => (
           <li class="step">
             <span class="step-n figure" aria-hidden="true">{i + 1}</span>

@@ -8,16 +8,16 @@ const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "тема" : n %
 ---
 <section class="section section--band" id="tryos" aria-labelledby="tryos-title">
   <div class="container">
-    <div class="head">
+    <div class="head" data-reveal>
       <h2 id="tryos-title">Что нужно знать о TR-YÖS</h2>
       <p>Вступительный экзамен для иностранных абитуриентов. Его результаты используют турецкие университеты при приёме.</p>
     </div>
 
-    <dl class="facts">
+    <dl class="facts" data-reveal>
       {tryos.facts.map((f) => <div><dd class="figure">{f.value}</dd><dt>{f.label}</dt></div>)}
     </dl>
 
-    <div class="exam-grid">
+    <div class="exam-grid" data-reveal>
       <div class="exam-plan">
         <div class="split" role="img" aria-label={tryos.split.map((s) => `${s.label}: ${s.count}`).join(", ")}>
           {tryos.split.map((s, i) => <span class={`seg seg-${i}`} style={`flex:${s.count}`}></span>)}

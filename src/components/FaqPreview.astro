@@ -6,9 +6,9 @@ import { url } from "../data/site";
 
 const top = faq.flatMap((c) => c.items.filter((i) => i.top)).slice(0, 8);
 ---
-<section class="section section--band" id="faq" aria-labelledby="faq-title">
+<section class="section" id="faq" aria-labelledby="faq-title">
   <div class="container faq-grid">
-    <div class="faq-side">
+    <div class="faq-side" data-reveal>
       <h2 id="faq-title">Частые вопросы</h2>
       <p class="faq-lede">Коротко о поступлении, TR-YÖS, документах и о том, кому подходит сопровождение.</p>
       <nav class="faq-cats" aria-label="Разделы FAQ">

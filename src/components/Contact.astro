@@ -5,7 +5,7 @@ import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, TG_L
 ---
 <section class="section" id="contacts" aria-labelledby="contacts-title">
   <div class="container contact">
-    <div class="contact-say">
+    <div class="contact-say" data-reveal>
       <h2 id="contacts-title">Получите консультацию</h2>
       <p class="contact-lede">Расскажите о целях — подскажем маршрут, сроки и нужные шаги. Отвечаем в WhatsApp и Telegram.</p>
       <div class="contact-links">
@@ -22,7 +22,7 @@ import { WA_DISPLAY as waDisplay, WA_LINK as waLink, WA_NUMBER as waNumber, TG_L
       </figure>
     </div>
 
-    <form class="contact-form" id="contact-form" novalidate data-wa={waNumber} data-tg={tgLink}>
+    <form class="contact-form" id="contact-form" data-reveal novalidate data-wa={waNumber} data-tg={tgLink}>
       <label>
         <span>Пакет или услуга</span>
         <select name="package" required>
