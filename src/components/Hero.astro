@@ -19,13 +19,13 @@ const chips = ["2, 6, 18, 54, …", "3x + 5 = 20", "15% от 240", "a : b = 2 : 
 
   <div class="wrap hero-grid">
     <p class="hero-kicker rise" style="--d: 0ms"><span class="dot"></span> Поступление в университеты Турции</p>
-    <h1 id="hero-title" class="rise" style="--d: 100ms">От мечты о Турции — <em>до студенческого билета</em></h1>
+    <h1 id="hero-title" class="rise" style="--d: 100ms">От мечты о Турции&nbsp;— <em>до студенческого билета</em></h1>
     <p class="hero-sub rise" style="--d: 200ms">
       Готовим к TR-YÖS, подбираем университет, собираем документы и помогаем переехать. Можно взять один шаг или весь путь целиком.
     </p>
     <div class="hero-cta rise" style="--d: 300ms">
-      <a class="btn btn--glow" href="#level">Пройти мини-тест <Icon name="arrow" /></a>
-      <a class="btn btn--ghost" href="#contacts">Получить консультацию</a>
+      <a class="btn btn--glow" href="#contacts">Получить консультацию</a>
+      <a class="btn btn--ghost" href="#level">Пройти мини-тест <Icon name="arrow" /></a>
     </div>
     <ul class="hero-proof rise" style="--d: 400ms">
       {proof.map((c) => <li>{c}</li>)}
@@ -49,20 +49,24 @@ const chips = ["2, 6, 18, 54, …", "3x + 5 = 20", "15% от 240", "a : b = 2 : 
   h1 { max-width: 760px; color: var(--plate-ink); }
   /* One clear hierarchy: a large headline, a quieter lead, one main action. */
   @media (min-width: 1024px) {
-    h1 { font-size: 76px; line-height: 0.98; letter-spacing: -0.02em; }
+    /* Wide enough for "От мечты о Турции —" on one line, so the dash never starts a line. */
+    h1 { font-size: 76px; line-height: 0.98; letter-spacing: -0.02em; max-width: 880px; }
   }
   .hero-sub { font-size: 17px; line-height: 26px; max-width: 480px; }
   .hero-cta .btn--glow { min-height: 56px; padding: var(--space-100) var(--space-400); font-size: 17px; }
-  .hero-cta .btn--ghost { min-height: 56px; border-color: color-mix(in srgb, var(--plate-ink) 35%, transparent); }
+  /* The second action sits on the photo: a dark fill and a firmer border keep it readable on light spots. */
+  .hero-cta .btn--ghost { min-height: 56px; border-color: color-mix(in srgb, var(--plate-ink) 65%, transparent); background: rgba(13, 17, 23, 0.55); }
+  .hero-cta .btn--ghost:hover { background: rgba(13, 17, 23, 0.75); border-color: var(--plate-ink); }
   h1 em { font-style: italic; font-weight: 600; color: var(--hero-accent); }
   .hero-sub { max-width: 560px; font-size: 18px; line-height: 28px; color: var(--plate-muted); }
   .hero-cta { display: flex; flex-wrap: wrap; gap: var(--space-100); }
-  .hero-proof { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-75) var(--space-400); font-size: 14px; line-height: 20px; color: var(--plate-muted); padding-top: var(--space-200); border-top: 1px solid var(--plate-line); }
+  .hero-proof { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-75) var(--space-400); font-size: 16px; line-height: 24px; color: var(--plate-muted); padding-top: var(--space-200); border-top: 1px solid var(--plate-line); }
   .hero-proof li { display: flex; gap: var(--space-100); }
-  .hero-proof li::before { content: ""; width: 6px; height: 6px; margin-top: 7px; flex: none; background: var(--hero-accent); }
+  .hero-proof li::before { content: ""; width: 6px; height: 6px; margin-top: 9px; flex: none; background: var(--hero-accent); }
 
   /* Floating chips: only transform and opacity animate. */
-  .chips { list-style: none; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  /* Decoration for wide screens only, kept quiet so it does not compete with the actions. */
+  .chips { list-style: none; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.6; }
   .chip {
     position: absolute; padding: var(--space-75) var(--space-200); border: 1px solid var(--plate-line); border-radius: 999px;
     background: rgba(244, 241, 234, 0.08); backdrop-filter: blur(4px); color: var(--plate-ink);
@@ -70,7 +74,7 @@ const chips = ["2, 6, 18, 54, …", "3x + 5 = 20", "15% от 240", "a : b = 2 : 
     animation: float 7s ease-in-out infinite;
   }
   .chip-1 { top: 14%; right: 9%; animation-delay: -1s; }
-  .chip-2 { top: 32%; right: 24%; animation-delay: -3s; }
+  .chip-2 { top: 32%; right: 17%; animation-delay: -3s; }
   .chip-3 { top: 52%; right: 8%; animation-delay: -5s; }
   .chip-4 { top: 70%; right: 26%; animation-delay: -2s; }
   .chip-5 { top: 84%; right: 10%; animation-delay: -4s; }
@@ -83,14 +87,12 @@ const chips = ["2, 6, 18, 54, …", "3x + 5 = 20", "15% от 240", "a : b = 2 : 
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
   @media (max-width: 900px) {
-    .chip-2, .chip-4 { display: none; }
-    .chip-1 { top: 8%; right: 5%; } .chip-3 { top: 40%; right: 4%; } .chip-5 { top: 88%; right: 6%; }
+    .chips { display: none; }
     .hero-shade { background: linear-gradient(180deg, rgba(13, 17, 23, 0.92) 0%, rgba(13, 17, 23, 0.82) 100%); }
   }
   @media (max-width: 560px) {
     .hero { padding: var(--space-600) 0; }
     .hero-grid { min-height: 0; }
-    .chip { display: none; }
     .hero-cta { width: 100%; }
     .hero-cta .btn { flex: 1 1 100%; }
   }

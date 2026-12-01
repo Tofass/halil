@@ -32,3 +32,14 @@ export function url(path = "") {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   return `${base}/${path.replace(/^\//, "")}`;
 }
+
+/**
+ * One public address per page: the home page ends with "/", every other page ends with ".html".
+ * The sitemap in astro.config.mjs applies the same rule, keep the two in step.
+ */
+export function canonicalPath(pathname: string) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const path = pathname.replace(/\/index\.html$/, "/").replace(/\/$/, "");
+  if (path === base) return `${base}/`;
+  return path.endsWith(".html") ? path : `${path}.html`;
+}
