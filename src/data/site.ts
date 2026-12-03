@@ -3,6 +3,10 @@ export const WA_NUMBER = "905510865298";
 export const WA_DISPLAY = "+90 551 086 52 98";
 export const WA_LINK = `https://wa.me/${WA_NUMBER}`;
 
+/** Personal Telegram chat for requests (the channel below is read-only for visitors). */
+export const TG_USERNAME = "lanperor";
+export const TG_LINK = `https://t.me/${TG_USERNAME}`;
+
 /** Telegram channel, kept as a secondary social link. */
 export const TG_CHANNEL = "https://t.me/tryosfahri";
 
@@ -15,10 +19,9 @@ export const socials = [
 ];
 
 export const nav = [
-  { label: "Путь", href: "#path" },
-  { label: "Услуги", href: "#services" },
-  { label: "Пакеты", href: "#packages" },
   { label: "TR-YÖS", href: "#tryos" },
+  { label: "Путь", href: "#path" },
+  { label: "Пакеты", href: "#packages" },
   { label: "FAQ", href: "#faq" },
   { label: "Контакты", href: "#contacts" },
 ];
@@ -27,4 +30,15 @@ export const nav = [
 export function url(path = "") {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   return `${base}/${path.replace(/^\//, "")}`;
+}
+
+/**
+ * One public address per page: the home page ends with "/", every other page ends with ".html".
+ * The sitemap in astro.config.mjs applies the same rule, keep the two in step.
+ */
+export function canonicalPath(pathname: string) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const path = pathname.replace(/\/index\.html$/, "/").replace(/\/$/, "");
+  if (path === base) return `${base}/`;
+  return path.endsWith(".html") ? path : `${path}.html`;
 }

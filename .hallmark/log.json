@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "exam sheet",
+  "theme": "custom",
+  "axes": "light/display-condensed/chromatic-red",
+  "hero": "owner slogan wide, one sentence, one action, live TR-YOS task on a full-width answer sheet",
+  "nav": "wordmark, five anchors, one action",
+  "footer": "plain claim as a small mast over three link columns",
+  "imagery": "owner photographs, two, framed",
+  "photos": [],
+  "entry": "index",
+  "fingerprint": "hero-sheet/figures-contents/photo-steps/picker-feetable/faq/request",
+  "sections": [
+   "hero with answer sheet",
+   "exam figures and programme",
+   "route with photo",
+   "fee table with picker",
+   "questions",
+   "request form",
+   "footer"
+  ],
+  "signature": "answer sheet that fills burgundy as the visitor solves eight tasks",
+  "waived": [],
+  "prompt": "admission support and TR-YOS preparation for Turkish universities",
+  "date": "2026-12-01"
+ }
+]

@@ -2,39 +2,51 @@
 import Icon from "./Icon.astro";
 import { questions, levels } from "../data/leveltest";
 import { requestOptions } from "../data/packages";
+import { url } from "../data/site";
 
 const options = Object.fromEntries(requestOptions.map((o) => [o.id, { label: o.label, price: o.price }]));
 // The answer key stays in the page data: this is a self-check, not an exam.
-const payload = JSON.stringify({ questions, levels, options });
+const payload = JSON.stringify({
+  questions: questions.map((q) => ({ ...q, img: q.img ? url(q.img) : undefined })),
+  levels,
+  options,
+});
+const letters = ["A", "B", "C", "D", "E"];
+const first = questions[0];
 ---
-<section class="section section--alt" id="level" aria-labelledby="level-title">
-  <div class="wrap level-grid">
-    <div class="section-head reveal">
-      <span class="eyebrow">Мини-тест</span>
+<section class="level" id="level" aria-labelledby="level-title">
+  <div class="container level-grid">
+    <div class="level-head" data-reveal>
       <h2 id="level-title">Какой у вас уровень? Узнайте за 2 минуты</h2>
       <p>Восемь коротких задач по логике и математике, как на TR-YÖS. Результат — ориентир, не официальный балл.</p>
     </div>
 
-    <div class="lt card reveal" data-lt={payload}>
+    <div class="lt" data-lt={payload} data-reveal>
       <div class="lt-top">
-        <span class="lt-count" aria-live="polite"></span>
-        <div class="lt-bar" role="progressbar" aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow="0"><i></i></div>
+        <span class="lt-count" aria-live="polite">Вопрос 1 из {questions.length}</span>
+        <div class="lt-bar" role="progressbar" aria-label="Прогресс теста" aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow="0"><i></i></div>
       </div>
 
       <div class="lt-step">
-        <h3 class="lt-q"></h3>
-        <div class="lt-opts" role="group" aria-label="Варианты ответа"></div>
+        <h3 class:list={["lt-q", { "is-long": first.q.length > 44 }]}>{first.q}</h3>
+        <img class="lt-fig" alt={first.alt ?? ""} src={first.img ? url(first.img) : undefined} hidden={!first.img} width="300" height="270" />
+      </div>
+      <div class="lt-opts" role="group" aria-label="Варианты ответа">
+        {first.options.map((text, idx) => (
+          <button class="lt-opt" type="button" data-idx={idx}>
+            <span class="lt-letter" aria-hidden="true">{letters[idx]}</span><span>{text}</span>
+          </button>
+        ))}
       </div>
 
       <div class="lt-result" aria-live="polite" hidden>
-        <p class="eyebrow">Ваш результат</p>
         <p class="lt-score"></p>
         <h3 class="lt-level"></h3>
         <p class="lt-text"></p>
         <div class="lt-pick"><span></span><b></b></div>
         <div class="lt-actions">
-          <a class="btn btn--accent lt-cta" href="#contacts">Оставить заявку <Icon name="arrow" /></a>
-          <button class="btn btn--ghost lt-again" type="button">Пройти заново</button>
+          <a class="btn btn--primary lt-cta" href="#contacts">Оставить заявку <Icon name="arrow" /></a>
+          <button class="btn lt-again" type="button">Пройти заново</button>
         </div>
       </div>
     </div>
@@ -42,21 +54,23 @@ const payload = JSON.stringify({ questions, levels, options });
 </section>
 
 <script>
-  type Q = { q: string; options: string[]; answer: number };
+  type Q = { q: string; options: string[]; answer: number; img?: string; alt?: string };
   type L = { min: number; title: string; text: string; pack: string };
   const root = document.querySelector<HTMLElement>(".lt")!;
   const { questions, levels, options } = JSON.parse(root.dataset.lt!) as {
     questions: Q[]; levels: L[]; options: Record<string, { label: string; price: string }>;
   };
+  const letters = ["A", "B", "C", "D", "E"];
 
   const count = root.querySelector<HTMLElement>(".lt-count")!;
   const bar = root.querySelector<HTMLElement>(".lt-bar")!;
   const fill = bar.querySelector<HTMLElement>("i")!;
+  const top = root.querySelector<HTMLElement>(".lt-top")!;
   const step = root.querySelector<HTMLElement>(".lt-step")!;
   const qEl = root.querySelector<HTMLElement>(".lt-q")!;
+  const figEl = root.querySelector<HTMLImageElement>(".lt-fig")!;
   const optsEl = root.querySelector<HTMLElement>(".lt-opts")!;
   const result = root.querySelector<HTMLElement>(".lt-result")!;
-  const top = root.querySelector<HTMLElement>(".lt-top")!;
   const cta = root.querySelector<HTMLAnchorElement>(".lt-cta")!;
 
   let i = 0;
@@ -64,7 +78,7 @@ const payload = JSON.stringify({ questions, levels, options });
   let locked = false;
 
   const progress = (done: number) => {
-    fill.style.width = `${(done / questions.length) * 100}%`;
+    fill.style.transform = `scaleX(${done / questions.length})`;
     bar.setAttribute("aria-valuenow", String(done));
   };
 
@@ -73,37 +87,49 @@ const payload = JSON.stringify({ questions, levels, options });
     count.textContent = `Вопрос ${i + 1} из ${questions.length}`;
     progress(i);
     qEl.textContent = cur.q;
+    qEl.classList.toggle("is-long", cur.q.length > 44);
+    figEl.hidden = !cur.img;
+    if (cur.img) { figEl.src = cur.img; figEl.alt = cur.alt ?? ""; }
     optsEl.replaceChildren(
       ...cur.options.map((text, idx) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "lt-opt";
-        b.textContent = text;
-        b.addEventListener("click", () => pick(idx, b));
+        b.dataset.idx = String(idx);
+        const letter = document.createElement("span");
+        letter.className = "lt-letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = letters[idx];
+        const label = document.createElement("span");
+        label.textContent = text;
+        b.append(letter, label);
         return b;
       }),
     );
   }
 
-  function pick(idx: number, btn: HTMLButtonElement) {
-    if (locked) return;
+  // One listener for the options printed in the page and the ones drawn later.
+  optsEl.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".lt-opt");
+    if (!btn || locked) return;
     locked = true;
-    if (idx === questions[i].answer) score++;
+    if (Number(btn.dataset.idx) === questions[i].answer) score++;
     btn.classList.add("is-picked");
+    progress(i + 1);
     setTimeout(() => {
       locked = false;
       i++;
       if (i < questions.length) render();
       else finish();
-    }, 260);
-  }
+    }, 360);
+  });
 
   function finish() {
-    progress(questions.length);
     const level = [...levels].reverse().find((l) => score >= l.min)!;
     const pack = options[level.pack];
-    step.hidden = true;
     top.hidden = true;
+    step.hidden = true;
+    optsEl.hidden = true;
     result.hidden = false;
     result.querySelector(".lt-score")!.textContent = `${score} из ${questions.length}`;
     result.querySelector(".lt-level")!.textContent = level.title;
@@ -112,50 +138,16 @@ const payload = JSON.stringify({ questions, levels, options });
     result.querySelector(".lt-pick b")!.textContent = pack.price;
     cta.dataset.pack = level.pack;
     cta.dataset.note = `Мини-тест: ${score} из ${questions.length}, ${level.title.toLowerCase()}.`;
+    // The card gets shorter at the result, so bring its top back into view if it slipped under the header.
+    if (root.getBoundingClientRect().top < 80) root.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
   root.querySelector(".lt-again")!.addEventListener("click", () => {
     i = 0; score = 0;
     result.hidden = true;
-    step.hidden = false;
     top.hidden = false;
+    step.hidden = false;
+    optsEl.hidden = false;
     render();
   });
-
-  render();
 </script>
-
-<style>
-  .level-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--space-300); align-items: start; }
-  .lt { padding: var(--space-300); display: grid; gap: var(--space-300); min-height: 360px; align-content: start; }
-  .lt-top { display: grid; gap: var(--space-100); }
-  .lt-count { font-size: 14px; font-weight: 600; color: var(--muted); }
-  .lt-bar { height: 4px; background: var(--line); border-radius: 0; overflow: hidden; }
-  .lt-bar i { display: block; height: 100%; width: 0; background: var(--seal); transition: width 300ms var(--ease); }
-  .lt-q { font-family: var(--serif); font-size: 24px; line-height: 32px; font-weight: 600; margin-bottom: var(--space-200); }
-  .lt-opts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-100); }
-  .lt-opt {
-    min-height: 56px; padding: var(--space-100) var(--space-200); text-align: left; cursor: pointer;
-    background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--radius);
-    font-size: 16px; font-weight: 600;
-    transition: border-color 150ms var(--ease), background-color 150ms var(--ease), color 150ms var(--ease);
-  }
-  .lt-opt:hover { border-color: var(--ink); }
-  .lt-opt.is-picked { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .lt-result { display: grid; gap: var(--space-100); justify-items: start; }
-  .lt-result[hidden], .lt-step[hidden], .lt-top[hidden] { display: none; }
-  .lt-score { font-family: var(--serif); font-size: 60px; line-height: 60px; font-weight: 600; color: var(--seal); }
-  .lt-level { font-size: 24px; line-height: 32px; }
-  .lt-text { color: var(--muted); max-width: 520px; }
-  .lt-pick { display: flex; justify-content: space-between; gap: var(--space-100); width: 100%; padding: var(--space-100) var(--space-200); background: var(--seal-soft); border-radius: var(--radius-sm); font-weight: 600; }
-  .lt-pick b { color: var(--seal); white-space: nowrap; }
-  .lt-actions { display: flex; flex-wrap: wrap; gap: var(--space-100); margin-top: var(--space-100); }
-  @media (max-width: 860px) {
-    .level-grid { grid-template-columns: 1fr; }
-    .section-head { margin-bottom: 0; }
-  }
-  @media (max-width: 520px) {
-    .lt-opts { grid-template-columns: 1fr; }
-    .lt-q { font-size: 20px; line-height: 28px; }
-  }
-</style>

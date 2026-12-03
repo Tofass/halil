@@ -3,16 +3,11 @@ import Base from "../layouts/Base.astro";
 import { url } from "../data/site";
 ---
 <Base title="Страница не найдена | FahriYOS.EDU" description="Страница не найдена.">
-  <section class="section">
-    <div class="wrap nf">
-      <span class="eyebrow">404</span>
-      <h1>Такой страницы нет</h1>
-      <p class="muted">Возможно, ссылка устарела. Начните с главной.</p>
-      <a class="btn btn--accent" href={url("/")}>На главную</a>
+  <section class="section page">
+    <div class="container nf">
+      <h1 class="page-title">Такой страницы нет</h1>
+      <p class="page-lede">Возможно, ссылка устарела. Начните с главной.</p>
+      <a class="btn btn--primary" href={url("/")}>На главную</a>
     </div>
   </section>
 </Base>
-
-<style>
-  .nf { display: grid; gap: var(--space-200); justify-items: start; min-height: 40vh; align-content: center; }
-</style>

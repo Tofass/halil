@@ -7,16 +7,15 @@ const bio = [
 ];
 ---
 <section class="section" id="team" aria-labelledby="team-title">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">06 / Команда</span>
+  <div class="container">
+    <div class="head" data-reveal>
       <h2 id="team-title">Кто вас ведёт</h2>
     </div>
 
-    <div class="card team reveal">
+    <div class="card team" data-reveal>
       <div class="team-who">
         <h3>Фахри Мехтиев</h3>
-        <p class="muted">Основатель FahriYOS.EDU, репетитор по TR-YÖS</p>
+        <p>Основатель FahriYOS.EDU, репетитор по TR-YÖS</p>
       </div>
       <div class="team-bio">
         {bio.map((p) => <p>{p}</p>)}
@@ -26,11 +25,12 @@ const bio = [
 </section>
 
 <style>
-  /* Same card rhythm as the TR-YÖS block above. */
-  .team { padding: var(--space-300); display: grid; gap: var(--space-200); align-items: start; }
-  @media (min-width: 860px) { .team { grid-template-columns: 1fr 2fr; gap: var(--space-600); padding: var(--space-400); } }
-  .team-who { display: grid; gap: var(--space-50); }
-  .team-who h3 { font-size: 20px; }
-  .team-who p { font-size: 14px; }
-  .team-bio { display: grid; gap: var(--space-100); max-width: 640px; }
+  /* Same card as the lessons card in the exam section: one surface, soft radius, tokens only. */
+  .team { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-lg) var(--space-2xl); padding: var(--space-xl); }
+  .team-who { display: grid; gap: var(--space-xs); align-content: start; }
+  .team-who h3 { font: 400 var(--text-2xl)/1.2 var(--font-display); }
+  .team-who p { color: var(--color-muted); }
+  .team-bio { display: grid; gap: var(--space-md); max-width: 62ch; }
+  .team-bio p { color: var(--color-ink-2); line-height: 1.6; }
+  @media (max-width: 60rem) { .team { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } }
 </style>
