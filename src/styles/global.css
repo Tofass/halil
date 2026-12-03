@@ -84,7 +84,10 @@ body:has(.hero) main { margin-top: calc(-1 * var(--header-h)); }
   linear-gradient(90deg, color-mix(in oklab, var(--color-photo-shade) 78%, transparent) 0%, color-mix(in oklab, var(--color-photo-shade) 50%, transparent) 42%, color-mix(in oklab, var(--color-photo-shade) 0%, transparent) 72%),
   linear-gradient(180deg, color-mix(in oklab, var(--color-photo-shade) 45%, transparent) 0%, color-mix(in oklab, var(--color-photo-shade) 0%, transparent) 30%, color-mix(in oklab, var(--color-photo-shade) 0%, transparent) 55%, color-mix(in oklab, var(--color-photo-shade) 60%, transparent) 100%); }
 .hero-body { display: grid; gap: var(--space-lg); justify-items: start; max-width: 40rem; }
-.hero h1 { color: inherit; max-width: 15ch; text-wrap: balance; }
+/* One h1 in two steps: the promise large, the route under it smaller and softer. Airy leading so the Ö never touches the line above. */
+.hero h1 { color: inherit; display: grid; gap: var(--space-xs); line-height: 1.25; text-wrap: balance; }
+.hero-title { font-size: clamp(2.125rem, 2.6vw + 1.25rem, 3.5rem); }
+.hero-title-sub { font-size: clamp(1.25rem, 0.9vw + 0.95rem, 1.75rem); opacity: 0.82; }
 .hero-lede { font-size: var(--text-lead); line-height: 1.5; max-width: 34ch; color: inherit; opacity: 0.94; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
 .hero-facts { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
