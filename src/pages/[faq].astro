@@ -51,6 +51,19 @@ const schema = {
   </section>
 </Base>
 
+<script>
+  // A link like faq-tryos.html#tryos-topics opens that question, not just scrolls to it.
+  const openFromHash = () => {
+    const el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (el instanceof HTMLDetailsElement) {
+      el.open = true;
+      el.scrollIntoView({ block: "start" });
+    }
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+</script>
+
 <style>
   .faq-page { padding-top: var(--space-400); }
   .faq-page-grid { display: grid; grid-template-columns: 1fr 320px; gap: var(--space-300); align-items: start; }

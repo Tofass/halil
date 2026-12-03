@@ -2,8 +2,6 @@
 import Icon from "./Icon.astro";
 import { tryos } from "../data/content";
 import { url } from "../data/site";
-
-const total = tryos.split.reduce((s, x) => s + x.count, 0);
 ---
 <section class="section" id="tryos" aria-labelledby="tryos-title">
   <div class="wrap">
@@ -15,21 +13,25 @@ const total = tryos.split.reduce((s, x) => s + x.count, 0);
 
     <div class="card tryos-exam reveal">
       <div class="tryos-numbers">
-        <dl class="facts">
-          {tryos.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-        </dl>
-        <div class="split" role="img" aria-label={tryos.split.map((s) => `${s.label}: ${s.count}`).join(", ")}>
-          {tryos.split.map((s, i) => <span class={`seg seg-${i}`} style={`flex:${s.count}`}></span>)}
+        <ul class="facts">
+          {tryos.facts.map((f) => <li><b>{f.value}</b><span>{f.label}</span></li>)}
+        </ul>
+        <div class="split" role="img" aria-label={tryos.split.map((s) => `${s.label}: ${s.count} (${s.pct})`).join(", ")}>
+          {tryos.split.map((s, i) => <span class={`seg seg-${i}`} style={`flex:${s.share}`}></span>)}
         </div>
         <ul class="split-legend">
           {tryos.split.map((s, i) => (
-            <li><i class={`seg-${i}`}></i>{s.label} <b>{s.count}</b> <span class="muted">({Math.round((s.count / total) * 100)}%)</span></li>
+            <li><i class={`seg-${i}`}></i>{s.label} <b>{s.count}</b> <span class="muted">({s.pct}){s.note && `, ${s.note}`}</span></li>
           ))}
         </ul>
+        <p class="muted topics-note">
+          Тем много, но мы идём по порядку, от базы к заданиям экзамена. <a class="more" href={url("faq-tryos.html#tryos-topics")}>Полная программа в FAQ</a>
+        </p>
       </div>
       <div class="lessons">
         <h3>Как проходят наши занятия</h3>
         <p class="muted">Группы до 5 человек: 3 урока в неделю и 1 бесплатное общее занятие по логике. Записи уроков, пробные тесты и разбор ошибок.</p>
+        <p class="muted">{tryos.dates}</p>
         <a class="btn btn--accent" href="#contacts" data-pack="prep">Записаться на подготовку <Icon name="arrow" /></a>
         <a class="more" href={url("faq-tryos.html")}>Все вопросы о TR-YÖS <Icon name="arrow" /></a>
       </div>
@@ -40,10 +42,11 @@ const total = tryos.split.reduce((s, x) => s + x.count, 0);
 <style>
   .tryos-exam { padding: var(--space-300); display: grid; gap: var(--space-400); align-items: start; }
   @media (min-width: 860px) { .tryos-exam { grid-template-columns: 1fr 1fr; gap: var(--space-600); padding: var(--space-400); } }
-  .facts { margin: 0 0 var(--space-300); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-100); }
-  .facts div { display: flex; flex-direction: column-reverse; }
-  .facts dd { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1; color: var(--ink); }
-  .facts dt { font-size: 14px; color: var(--muted); margin-top: var(--space-50); }
+  /* Number first in the markup too, so screen readers say "100 минут", not "минут 100". Same look as before. */
+  .facts { list-style: none; margin: 0 0 var(--space-300); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-100); }
+  .facts li { display: flex; flex-direction: column; }
+  .facts b { font-family: var(--serif); font-size: 36px; line-height: 1; font-weight: 400; color: var(--ink); }
+  .facts span { font-size: 14px; color: var(--muted); margin-top: var(--space-50); }
   .split { display: flex; gap: var(--space-25); height: 14px; border-radius: 0; overflow: hidden; }
   .seg-0 { background: var(--ink); }
   .seg-1 { background: color-mix(in srgb, var(--ink) 55%, var(--surface)); }
@@ -51,6 +54,8 @@ const total = tryos.split.reduce((s, x) => s + x.count, 0);
   .split-legend { list-style: none; margin-top: var(--space-100); display: flex; flex-wrap: wrap; gap: var(--space-75) var(--space-200); font-size: 14px; }
   .split-legend li { display: flex; align-items: center; gap: var(--space-75); }
   .split-legend i { width: 10px; height: 10px; border-radius: 0; }
+  .topics-note { margin-top: var(--space-200); font-size: 14px; }
+  .topics-note .more { display: inline; }
   .lessons { display: grid; gap: var(--space-100); justify-items: start; }
   .lessons h3 { font-size: 20px; }
   .more { display: inline-flex; align-items: center; gap: var(--space-75); font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: var(--space-50); }

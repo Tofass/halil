@@ -7,7 +7,7 @@ const { items } = Astro.props;
 ---
 <div class="faq-list">
   {items.map((item) => (
-    <details class="faq-item">
+    <details class="faq-item" id={item.id}>
       <summary>
         <span>{item.q}</span>
         <Icon name="plus" class="faq-plus" />
