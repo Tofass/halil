@@ -1,5 +1,6 @@
 ---
-// "Кто вас ведёт" (ТЗ 2.4). Text is Fahri's own; the photo slot is added once he sends the picture.
+// "Кто вас ведёт" (ТЗ 2.4). Text and photo are Fahri's own.
+import { url } from "../data/site";
 const bio = [
   "Готовлю к TR-YÖS с 2024 года и веду все три блока экзамена: логику, алгебру и геометрию. Алгебру разбираем по авторскому учебнику, учебник по геометрии в работе. Для практики есть авторские пробные тесты.",
   "Мои ученики поступили в Турцию из России, Узбекистана и Казахстана, в том числе без экзамена и на заочное обучение. Помимо поступления, мы помогали с подачей на ВНЖ и оформлением медицинской страховки.",
@@ -14,6 +15,17 @@ const bio = [
 
     <div class="card team" data-reveal>
       <div class="team-who">
+        <img
+          class="team-photo"
+          src={url("assets/fahri.webp")}
+          srcset={`${url("assets/fahri-480.webp")} 480w, ${url("assets/fahri.webp")} 800w`}
+          sizes="(max-width: 60rem) 128px, 280px"
+          width="800"
+          height="800"
+          alt="Фахри Мехтиев"
+          loading="lazy"
+          decoding="async"
+        />
         <h3>Фахри Мехтиев</h3>
         <p>Основатель FahriYOS.EDU, репетитор по TR-YÖS</p>
       </div>
@@ -28,9 +40,16 @@ const bio = [
   /* Same card as the lessons card in the exam section: one surface, soft radius, tokens only. */
   .team { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-lg) var(--space-2xl); padding: var(--space-xl); }
   .team-who { display: grid; gap: var(--space-xs); align-content: start; }
+  .team-photo { width: 100%; max-width: 280px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); margin-bottom: var(--space-sm); background: var(--color-paper-2); }
   .team-who h3 { font: 400 var(--text-2xl)/1.2 var(--font-display); }
   .team-who p { color: var(--color-muted); }
-  .team-bio { display: grid; gap: var(--space-md); max-width: 62ch; }
+  .team-bio { display: grid; gap: var(--space-md); align-content: start; max-width: 62ch; }
   .team-bio p { color: var(--color-ink-2); line-height: 1.6; }
-  @media (max-width: 60rem) { .team { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } }
+  @media (max-width: 60rem) {
+    .team { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); }
+    .team-who { grid-template-columns: 128px minmax(0, 1fr); column-gap: var(--space-md); align-items: center; }
+    .team-photo { grid-row: span 2; max-width: 128px; margin: 0; border-radius: var(--radius-soft); }
+    .team-who h3 { align-self: end; }
+    .team-who p { align-self: start; }
+  }
 </style>

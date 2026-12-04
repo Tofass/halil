@@ -20,6 +20,7 @@ export const socials = [
 
 export const nav = [
   { label: "TR-YÖS", href: "#tryos" },
+  { label: "Результаты", href: "#results" },
   { label: "Путь", href: "#path" },
   { label: "Пакеты", href: "#packages" },
   { label: "FAQ", href: "#faq" },

@@ -2,6 +2,7 @@
 import Icon from "./Icon.astro";
 import { packages, singleServices, requestOptions } from "../data/packages";
 import { services, tryos } from "../data/content";
+import { url } from "../data/site";
 
 // The removed services block lives on here: each package can unfold what the service covers.
 const about: Record<string, typeof services> = {
@@ -97,6 +98,7 @@ const options = Object.fromEntries(requestOptions.map((o) => [o.id, { label: o.l
                   {p.per && <span>{p.per}</span>}
                 </p>
                 {p.priceNote && <p class="fee-note">{p.priceNote}</p>}
+                {p.stages && <p class="fee-note">{p.stages}</p>}
                 <a class="btn" href="#contacts" data-pack={p.id}>Выбрать пакет</a>
               </div>
             </li>
@@ -123,7 +125,7 @@ const options = Object.fromEntries(requestOptions.map((o) => [o.id, { label: o.l
         <p class="fees-note">{tryos.dates}</p>
         <p class="fees-note">Оплата по этапам. Оплаченное по пакетам 2–4 засчитывается при переходе на пакет 5.</p>
         <p class="fees-note">
-          <b>Про гарантии.</b> Гарантировать зачисление не может никто: решение принимает университет, и любое обещание поступления выдаёт то, что от нас не зависит. Мы отвечаем за свою часть: грамотно подобранные программы, правильно оформленная заявка, понятные сроки и связь на каждом этапе.
+          <b>Про гарантии.</b> Гарантировать зачисление не может никто: решение принимает университет, и любое обещание поступления выдаёт то, что от нас не зависит. Мы отвечаем за свою часть: грамотно подобранные программы, правильно оформленная заявка, понятные сроки и связь на каждом этапе. Цены указаны на сайте. Оплата идёт по этапам, условия возврата описаны в <a class="link" href={url("terms.html")}>«Условиях услуг»</a>.
         </p>
       </div>
     </div>
