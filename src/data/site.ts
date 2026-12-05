@@ -8,14 +8,14 @@ export const TG_USERNAME = "lanperor";
 export const TG_LINK = `https://t.me/${TG_USERNAME}`;
 
 /** Telegram channel, kept as a secondary social link. */
-export const TG_CHANNEL = "https://t.me/tryosfahri";
+export const TG_CHANNEL = "https://t.me/fahriyosedu";
 
 export const socials = [
   { name: "WhatsApp", href: WA_LINK, icon: "whatsapp" },
   { name: "Telegram-канал", href: TG_CHANNEL, icon: "telegram" },
-  { name: "Instagram", href: "https://instagram.com/fahri_yos", icon: "instagram" },
-  { name: "TikTok", href: "https://tiktok.com/@fahri_yos", icon: "tiktok" },
-  { name: "YouTube", href: "https://youtube.com/@tryosfahri", icon: "youtube" },
+  { name: "Instagram", href: "https://www.instagram.com/fahriyosedu", icon: "instagram" },
+  { name: "TikTok", href: "https://www.tiktok.com/@fahriyosedu", icon: "tiktok" },
+  { name: "YouTube", href: "https://www.youtube.com/@fahriyosedu", icon: "youtube" },
 ];
 
 export const nav = [

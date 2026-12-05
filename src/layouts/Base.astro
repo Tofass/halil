@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
-import { nav, socials, WA_LINK, url, canonicalPath } from "../data/site";
+import { nav, socials, WA_LINK, TG_LINK, url, canonicalPath } from "../data/site";
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
@@ -115,6 +115,9 @@ const year = new Date().getFullYear();
       </div>
     </footer>
 
+    <a class="wa-float tg-float" href={TG_LINK} target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">
+      <Icon name="telegram" />
+    </a>
     <a class="wa-float" href={WA_LINK} target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp">
       <Icon name="whatsapp" />
     </a>
@@ -130,7 +133,7 @@ const year = new Date().getFullYear();
       document.querySelectorAll("#site-nav a").forEach((a) => a.addEventListener("click", () => setNav(false)));
       addEventListener("keydown", (e) => { if (e.key === "Escape") setNav(false); });
 
-      // On phones the floating WhatsApp link hides while the test or the request form is on screen, so it cannot cover their buttons.
+      // On phones the floating WhatsApp and Telegram links hide while the test or the request form is on screen, so it cannot cover their buttons.
       const covered = new Set<Element>();
       if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver((es) => {

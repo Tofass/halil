@@ -150,6 +150,10 @@ body:has(.hero) main { margin-top: calc(-1 * var(--header-h)); }
 .wa-float { position: fixed; right: var(--space-md); bottom: var(--space-md); z-index: var(--z-sticky); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--color-whatsapp); color: var(--color-paper); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 .wa-float:hover { background: var(--color-whatsapp-2); }
 .wa-float svg { width: 26px; height: 26px; }
+/* Telegram sits right above WhatsApp, same size and behaviour. */
+.tg-float { bottom: calc(var(--space-md) + 52px + var(--space-sm)); background: var(--color-telegram); }
+.tg-float:hover { background: var(--color-telegram-2); }
+.tg-float svg { width: 24px; height: 24px; margin-left: -2px; }
 @media (max-width: 60rem) { .js body.wa-hidden .wa-float { opacity: 0; pointer-events: none; transform: translateY(var(--space-lg)); } }
 
 /* Sections: calm rhythm on cream; parts are told apart by a soft band, never by a hard rule. */
