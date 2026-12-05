@@ -1,0 +1,219 @@
+---
+// All results and reviews, grouped by section. reviews.html#<id> opens that item straight away (the home page links here).
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { admissions, admissionsYear, scores, byTopic, sections, type Review } from "../data/results";
+import { WA_LINK, url } from "../data/site";
+
+const img = (file: string) => url(`assets/results/${file}`);
+
+type Item = { id: string; img: string; w: number; h: number; alt: string; caption: string; label?: string; sub?: string };
+
+const reviewItem = (r: Review): Item => ({
+  id: r.id, img: r.img, w: r.w, h: r.h,
+  alt: `Отзыв ученика (${r.topic}): ${r.text}`,
+  caption: `Отзыв ученика · ${r.topic}`,
+});
+
+const groups: Record<(typeof sections)[number]["id"], { kind: "score" | "admit" | "review"; items: Item[] }> = {
+  scores: {
+    kind: "score",
+    items: scores.map((s) => ({
+      id: s.id, img: s.img, w: s.w, h: s.h,
+      alt: `Таблица результатов TR-YÖS: ${s.score} балла`,
+      caption: `Результат TR-YÖS: ${s.score} балла`,
+      label: `${s.score} балла`, sub: "TR-YÖS",
+    })),
+  },
+  admissions: {
+    kind: "admit",
+    items: admissions.map((a) => ({
+      id: a.id, img: a.img, w: a.w, h: a.h,
+      alt: `Статус «ONAYLANDI» для программы ${a.original}`,
+      caption: `${a.program} (${a.original}), ${admissionsYear}. Статус: ONAYLANDI — зачисление подтверждено.`,
+      label: a.program, sub: a.original,
+    })),
+  },
+  tryos: { kind: "review", items: byTopic("TR-YÖS").map(reviewItem) },
+  university: { kind: "review", items: byTopic("Поступление").map(reviewItem) },
+  ikamet: { kind: "review", items: byTopic("ВНЖ").map(reviewItem) },
+};
+---
+<Base
+  title="Отзывы и результаты учеников | FahriYOS.EDU"
+  description="Баллы TR-YÖS, зачисления в университеты Турции и отзывы учеников FahriYOS.EDU о подготовке, поступлении и ВНЖ — скриншотами."
+>
+  <section class="section page">
+    <div class="container">
+      <a class="link back" href={`${url("/")}#results`}>На главную</a>
+      <h1 class="page-title">Отзывы и результаты</h1>
+      <p class="page-lede">Всё, что прислали ученики: баллы TR-YÖS, статусы зачисления и отзывы. Номера заявлений, документы и ники скрыты.</p>
+
+      <nav class="jump" aria-label="Разделы">
+        {sections.map((s) => (
+          <a href={`#${s.id}`}>{s.title} <span>{groups[s.id].items.length}</span></a>
+        ))}
+      </nav>
+
+      {sections.map((s) => {
+        const g = groups[s.id];
+        return (
+          <section class="group" id={s.id} aria-labelledby={`${s.id}-title`}>
+            <div class="group-head">
+              <h2 id={`${s.id}-title`}>{s.title}</h2>
+              <p>{s.note}</p>
+            </div>
+            <ul class={`shots shots--${g.kind}`} role="list">
+              {g.items.map((it) => (
+                <li>
+                  <a class="shot" id={it.id} href={img(it.img)} data-shot data-caption={it.caption}>
+                    <span class="shot-pic" data-long={g.kind === "review" && it.h / it.w > 1.3 ? "" : undefined}>
+                      <img src={img(it.img)} alt={it.alt} width={it.w} height={it.h} loading="lazy" decoding="async" />
+                    </span>
+                    {it.label && (
+                      <span class="shot-text">
+                        <b>{it.label}</b>
+                        <span lang={g.kind === "admit" ? "tr" : undefined}>{it.sub}</span>
+                      </span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
+      <div class="cta">
+        <p>Хотите такой же результат? Напишите — разберём вашу ситуацию на консультации.</p>
+        <a class="btn btn--primary" href={WA_LINK} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> Написать в WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="viewer" aria-label="Скриншот">
+    <div class="viewer-bar">
+      <p class="viewer-caption"></p>
+      <span class="viewer-count"></span>
+      <button class="viewer-btn" type="button" data-step="-1" aria-label="Предыдущий">‹</button>
+      <button class="viewer-btn" type="button" data-step="1" aria-label="Следующий">›</button>
+      <form method="dialog"><button class="viewer-btn" aria-label="Закрыть">×</button></form>
+    </div>
+    <div class="viewer-body"><img alt="" /></div>
+  </dialog>
+</Base>
+
+<script>
+  // Without JavaScript each link simply opens the image.
+  const dialog = document.querySelector<HTMLDialogElement>(".viewer");
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-shot]")];
+  if (dialog && typeof dialog.showModal === "function" && links.length) {
+    const pic = dialog.querySelector("img")!;
+    const body = dialog.querySelector<HTMLElement>(".viewer-body")!;
+    const caption = dialog.querySelector(".viewer-caption")!;
+    const count = dialog.querySelector(".viewer-count")!;
+    let index = 0;
+
+    const show = (i: number) => {
+      index = (i + links.length) % links.length;
+      const link = links[index];
+      const thumb = link.querySelector("img")!;
+      pic.src = link.href;
+      pic.alt = thumb.alt;
+      caption.textContent = link.dataset.caption ?? "";
+      count.textContent = `${index + 1} / ${links.length}`;
+      body.scrollTop = 0;
+      history.replaceState(null, "", `#${link.id}`);
+      if (!dialog.open) dialog.showModal();
+    };
+
+    links.forEach((link, i) => link.addEventListener("click", (e) => { e.preventDefault(); show(i); }));
+    dialog.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
+      b.addEventListener("click", () => show(index + Number(b.dataset.step))),
+    );
+    document.addEventListener("keydown", (e) => {
+      if (!dialog.open) return;
+      if (e.key === "ArrowLeft") show(index - 1);
+      if (e.key === "ArrowRight") show(index + 1);
+    });
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => {
+      const link = links[index];
+      history.replaceState(null, "", location.pathname + location.search);
+      link.scrollIntoView({ block: "center" });
+      link.focus({ preventScroll: true });
+    });
+
+    // reviews.html#review-7 opens that review; a section id (#tryos) just scrolls.
+    const open = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const i = links.findIndex((l) => l.id === id);
+      if (i >= 0) {
+        links[i].scrollIntoView({ block: "center" });
+        show(i);
+      }
+    };
+    open();
+    window.addEventListener("hashchange", open);
+  }
+</script>
+
+<style>
+  .back { display: inline-block; margin-bottom: var(--space-md); font-size: var(--text-sm); }
+  .page-lede { max-width: 46ch; margin-bottom: var(--space-lg); }
+
+  .jump { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-xl); }
+  .jump a { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-pill); background: var(--color-paper-2); font-size: var(--text-sm); font-weight: 500; text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
+  .jump a:hover { background: var(--color-paper-3); }
+  .jump span { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .group { padding-top: var(--space-xl); scroll-margin-top: 5rem; }
+  .group + .group { margin-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-md); margin-bottom: var(--space-md); }
+  .group-head h2 { font-size: var(--text-xl); }
+  .group-head p { font-size: var(--text-sm); color: var(--color-muted); }
+
+  .shots { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+  .shots--score { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+  .shots--admit { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+  .shots--review { display: block; columns: 10rem; column-gap: var(--space-sm); }
+  .shots--review li { break-inside: avoid; margin-bottom: var(--space-sm); }
+
+  .shot { display: grid; height: 100%; overflow: hidden; border-radius: var(--radius-soft); background: var(--color-surface); box-shadow: var(--shadow-card); color: inherit; text-decoration: none; scroll-margin: 6rem; transition: transform 200ms var(--ease-out); }
+  .shot:hover { transform: translateY(-2px); }
+  .shot:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .shot-pic { display: block; position: relative; overflow: hidden; }
+  .shot-pic img { display: block; width: 100%; height: auto; }
+  .shots--admit .shot-pic img { aspect-ratio: 1000 / 470; object-fit: cover; object-position: left top; }
+  .shots--score .shot-pic, .shots--admit .shot-pic { border-bottom: var(--rule-hair) solid var(--color-rule); }
+  /* Long reviews are cut to a preview; the full screenshot opens on click. */
+  .shots--review .shot-pic { max-height: 14rem; }
+  .shot-pic[data-long]::after { content: ""; position: absolute; inset: auto 0 0; height: 3rem; background: linear-gradient(transparent, var(--color-surface)); }
+  .shot-text { display: grid; gap: 1px; padding: var(--space-xs) var(--space-sm); }
+  .shot-text b { font-size: var(--text-sm); font-weight: 500; }
+  .shot-text span { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-2xl); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }
+  .cta p { max-width: 40ch; }
+
+  .viewer { width: min(40rem, 94vw); max-height: 92vh; padding: 0; border: 0; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-card); overflow: hidden; }
+  .viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .viewer::backdrop { background: oklch(16% 0.02 50 / 0.6); }
+  .viewer-bar { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .viewer-caption { flex: 1; min-width: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+  .viewer-count { font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
+  .viewer form { display: contents; }
+  .viewer-btn { width: 40px; height: 40px; flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink); font-size: 1.375rem; line-height: 1; cursor: pointer; }
+  .viewer-btn:hover { background: var(--color-paper-3); }
+  .viewer-body { overflow-y: auto; padding: var(--space-md); }
+  .viewer-body img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: var(--radius-soft); }
+
+  @media (max-width: 40rem) {
+    .shots--review { columns: 2; }
+    .shots--review .shot-pic { max-height: 13rem; }
+    .shots--admit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cta .btn { width: 100%; }
+    .viewer-caption { font-size: var(--text-xs); }
+  }
+  @media (prefers-reduced-motion: reduce) { .shot, .shot:hover { transition: none; transform: none; } }
+</style>

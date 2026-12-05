@@ -18,6 +18,10 @@ const top = faq.flatMap((c) => c.items.filter((i) => i.top)).slice(0, 8);
             <Icon name="arrow" />
           </a>
         ))}
+        <a class="faq-cats-reviews" href={url("reviews.html")}>
+          <span><b>Отзывы и результаты</b><small>Баллы TR-YÖS, зачисления и отзывы учеников</small></span>
+          <Icon name="arrow" />
+        </a>
       </nav>
     </div>
     <FaqList items={top} />
