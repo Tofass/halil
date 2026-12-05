@@ -1,5 +1,5 @@
 // "Результаты и отзывы". Everything here comes from the owner's own screenshots.
-// Application numbers, the residence card and the students' nicknames are blurred or cropped out of the images.
+// Application numbers (all but the last digits), the residence card and the students' nicknames are blurred or cropped out of the images.
 // Every item has an id: the home page links to reviews.html#<id>, which opens that item.
 
 export type Shot = { id: string; img: string; w: number; h: number };
@@ -18,17 +18,19 @@ export const scores: Score[] = [
 
 export type Admission = Shot & { program: string; original: string };
 
-/** Seven different students, final registration approved for 2026–2027 (Kesin Kayıt — ONAYLANDI). */
+/** Nine different students, final registration approved for 2026–2027 (Kesin Kayıt — ONAYLANDI).
+ *  Most of each application number is hidden; the last digits stay visible, so it is clear the nine are different. */
 export const admissions: Admission[] = [
-  { id: "admit-1", program: "Бизнес", original: "İşletme", img: "admit-1.webp", w: 1000, h: 567 },
-  { id: "admit-2", program: "Турецкий язык и культура", original: "Türk Dili ve Kültürü", img: "admit-2.webp", w: 1000, h: 480 },
-  { id: "admit-3", program: "Бизнес на английском", original: "İşletme (İngilizce)", img: "admit-3.webp", w: 1000, h: 567 },
-  { id: "admit-4", program: "Международные отношения", original: "Uluslararası İlişkiler", img: "admit-4.webp", w: 1000, h: 565 },
-  { id: "admit-5", program: "Международные отношения", original: "Uluslararası İlişkiler", img: "admit-5.webp", w: 1000, h: 564 },
-  { id: "admit-6", program: "Международная торговля и логистика", original: "Uluslararası Ticaret ve Lojistik", img: "admit-6.webp", w: 1000, h: 564 },
-  { id: "admit-7", program: "Бизнес на английском", original: "İşletme (İngilizce)", img: "admit-7.webp", w: 1000, h: 564 },
+  { id: "admit-1", program: "Турецкий язык и культура", original: "Türk Dili ve Kültürü", img: "admit-1.webp", w: 1000, h: 470 },
+  { id: "admit-2", program: "Бизнес", original: "İşletme", img: "admit-2.webp", w: 1000, h: 554 },
+  { id: "admit-3", program: "Бизнес", original: "İşletme", img: "admit-3.webp", w: 1000, h: 554 },
+  { id: "admit-4", program: "Турецкий язык и культура", original: "Türk Dili ve Kültürü", img: "admit-4.webp", w: 1000, h: 470 },
+  { id: "admit-5", program: "Бизнес на английском", original: "İşletme (İngilizce)", img: "admit-5.webp", w: 1000, h: 554 },
+  { id: "admit-6", program: "Международные отношения", original: "Uluslararası İlişkiler", img: "admit-6.webp", w: 1000, h: 554 },
+  { id: "admit-7", program: "Международные отношения", original: "Uluslararası İlişkiler", img: "admit-7.webp", w: 1000, h: 554 },
+  { id: "admit-8", program: "Международная торговля и логистика", original: "Uluslararası Ticaret ve Lojistik", img: "admit-8.webp", w: 1000, h: 554 },
+  { id: "admit-9", program: "Бизнес на английском", original: "İşletme (İngilizce)", img: "admit-9.webp", w: 1000, h: 554 },
 ];
-
 export const admissionsYear = "2026–2027";
 
 export type Topic = "TR-YÖS" | "Поступление" | "ВНЖ";
@@ -141,7 +143,7 @@ export const byTopic = (t: Topic) => reviews.filter((r) => r.topic === t);
 /** Sections of reviews.html, in page order. */
 export const sections = [
   { id: "scores", title: "Баллы TR-YÖS", note: "Таблицы результатов ÖSYM наших учеников." },
-  { id: "admissions", title: "Зачисления", note: `Статусы из личного кабинета университета, ${admissionsYear}. Номера заявлений скрыты.` },
+  { id: "admissions", title: "Зачисления", note: `Статусы из личного кабинета университета, ${admissionsYear}. Номера заявлений скрыты, кроме последних цифр.` },
   { id: "tryos", title: "Отзывы о подготовке к TR-YÖS", note: "Сообщения учеников из Telegram." },
   { id: "university", title: "Отзывы о поступлении", note: "Подбор программы, документы и подача." },
   { id: "ikamet", title: "ВНЖ", note: "Медстраховка, подача и получение карты ВНЖ." },

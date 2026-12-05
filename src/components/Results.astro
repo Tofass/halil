@@ -1,41 +1,48 @@
 ---
-// "Результаты и отзывы" on the home page: three rows that drift right to left on their own.
-// Top row: proof (TR-YÖS scores and approved registrations); then reviews about TR-YÖS lessons; then admission and residence permit.
-// Every card links to reviews.html#<id>, where that item opens straight away.
+// "Результаты и отзывы" on the home page: one row that drifts right to left on its own.
+// It mixes a few items from every part of the reviews page (scores, approvals, reviews, residence permit),
+// each signed underneath with what it is. Every card links to reviews.html#<id>, where that item opens straight away.
 import Icon from "./Icon.astro";
-import { admissions, admissionsYear, scores, byTopic, reviews } from "../data/results";
+import { admissions, admissionsYear, scores, reviews } from "../data/results";
 import { url } from "../data/site";
 
 const img = (file: string) => url(`assets/results/${file}`);
 const page = url("reviews.html");
 
-type Card = { id: string; img: string; w: number; h: number; alt: string; label?: string; sub?: string };
+type Card = { id: string; img: string; w: number; h: number; alt: string; label: string; sub: string; style: string };
 
-// Review tiles take the shape of their screenshot and about the same area, so no tile is much bigger than the next.
-// The shape is held between 0.6 and 1.8 (height / width): a screenshot outside that range sits whole inside its tile with a margin.
+// Every tile takes the shape of its screenshot and about the same area, so no tile is much bigger than the next.
+// The shape is held between 0.6 and 1.5 (height / width): a screenshot outside that range sits whole inside its tile with a margin.
 // The image itself is never cropped.
 const AREA = 135; // rem²
 const size = (w: number, h: number) => {
-  const r = Math.min(1.8, Math.max(0.6, h / w));
+  const r = Math.min(1.5, Math.max(0.6, h / w));
   return `--w: ${Math.sqrt(AREA / r).toFixed(2)}rem; --h: ${Math.sqrt(AREA * r).toFixed(2)}rem`;
 };
 
-// Scores and admissions alternate so the top row mixes both kinds of proof.
-const proof: Card[] = [];
-const sc = scores.map((s) => ({ id: s.id, img: s.img, w: s.w, h: s.h, alt: `Результат TR-YÖS: ${s.score} балла`, label: `${s.score} балла`, sub: "TR-YÖS" }));
-const ad = admissions.map((a) => ({ id: a.id, img: a.img, w: a.w, h: a.h, alt: `Статус «ONAYLANDI» для программы ${a.original}`, label: a.program, sub: `Зачислен · ${admissionsYear}` }));
-for (let i = 0; i < Math.max(sc.length, ad.length); i++) {
-  if (sc[i]) proof.push(sc[i]);
-  if (ad[i]) proof.push(ad[i]);
-}
+const pick = <T extends { id: string }>(list: T[], ids: string[]) => ids.map((id) => list.find((x) => x.id === id)!);
 
-const toCard = (r: (typeof reviews)[number]): Card => ({ id: r.id, img: r.img, w: r.w, h: r.h, alt: `Отзыв ученика (${r.topic}): ${r.text}` });
-
-const rows = [
-  { key: "proof", title: "Результаты", items: proof, kind: "proof", speed: 32 },
-  { key: "tryos", title: "Отзывы о подготовке к TR-YÖS", items: byTopic("TR-YÖS").map(toCard), kind: "review", speed: 28 },
-  { key: "uni", title: "Поступление и ВНЖ", items: [...byTopic("Поступление"), ...byTopic("ВНЖ")].map(toCard), kind: "review", speed: 24 },
+const groups: Card[][] = [
+  pick(scores, ["score-6", "score-5", "score-4"]).map((s) => ({
+    ...s, alt: `Результат TR-YÖS: ${s.score} балла`, label: "Результат TR-YÖS", sub: `${s.score} балла`, style: size(s.w, s.h),
+  })),
+  pick(admissions, ["admit-2", "admit-6", "admit-1"]).map((a) => ({
+    ...a, alt: `Статус «ONAYLANDI» для программы ${a.original}`, label: "Одобрение", sub: `${a.program} · ${admissionsYear}`, style: size(a.w, a.h),
+  })),
+  pick(reviews, ["review-14", "review-7", "review-11"]).map((r) => ({
+    ...r, alt: `Отзыв ученика о подготовке к TR-YÖS: ${r.text}`, label: "Отзыв", sub: "Подготовка к TR-YÖS", style: size(r.w, r.h),
+  })),
+  pick(reviews, ["uni-1", "uni-6"]).map((r) => ({
+    ...r, alt: `Отзыв о поступлении: ${r.text}`, label: "Отзыв", sub: "Поступление", style: size(r.w, r.h),
+  })),
+  pick(reviews, ["ikamet-1", "ikamet-2"]).map((r) => ({
+    ...r, alt: `ВНЖ: ${r.text}`, label: "ВНЖ", sub: "Вид на жительство", style: size(r.w, r.h),
+  })),
 ];
+
+// Take one from each group in turn, so the kinds alternate along the row.
+const items: Card[] = [];
+for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g of groups) if (g[i]) items.push(g[i]);
 ---
 <section class="section section--band" id="results" aria-labelledby="results-title">
   <div class="container">
@@ -47,33 +54,26 @@ const rows = [
     </div>
   </div>
 
-  <div class="rows">
-    {rows.map((row) => (
-      <div class={`row row--${row.kind}`}>
-        <p class="row-title container">{row.title}</p>
-        <div class="marquee" data-speed={row.speed}>
-          <div class="track">
-            {[0, 1].map((copy) => (
-              <ul class="lane" aria-hidden={copy === 1 ? "true" : undefined} role="list">
-                {row.items.map((c) => (
-                  <li>
-                    <a class="tile" href={`${page}#${c.id}`} style={row.kind === "review" ? size(c.w, c.h) : undefined} tabindex={copy === 1 ? -1 : undefined} draggable="false">
-                      <img draggable="false" src={img(c.img)} alt={copy === 1 ? "" : c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" />
-                      {c.label && (
-                        <span class="tile-text">
-                          <b>{c.label}</b>
-                          <span>{c.sub}</span>
-                        </span>
-                      )}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-      </div>
-    ))}
+  <div class="marquee" data-speed="30">
+    <div class="track">
+      {[0, 1].map((copy) => (
+        <ul class="lane" aria-hidden={copy === 1 ? "true" : undefined} role="list">
+          {items.map((c) => (
+            <li>
+              <a class="tile" href={`${page}#${c.id}`} style={c.style} tabindex={copy === 1 ? -1 : undefined} draggable="false">
+                <span class="frame">
+                  <img draggable="false" src={img(c.img)} alt={copy === 1 ? "" : c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" />
+                </span>
+                <span class="tile-text">
+                  <b>{c.label}</b>
+                  <span>{c.sub}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
   </div>
 
   <div class="container more">
@@ -150,10 +150,6 @@ const rows = [
 </script>
 
 <style>
-  .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); overflow: hidden; }
-  .row { min-width: 0; }
-  .row-title { margin-bottom: var(--space-2xs); font-size: var(--text-md); font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--color-ink-2); }
-
   /* Shorter block: less air above, heading and text on one line. */
   #results { padding-top: var(--space-2xl); }
   #results .head { align-items: center; margin-bottom: var(--space-lg); }
@@ -172,30 +168,22 @@ const rows = [
   .marquee.is-dragging { cursor: grabbing; }
   .marquee.is-dragging .tile { pointer-events: none; }
   .track { display: flex; width: max-content; will-change: transform; }
-  .lane { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-md) var(--space-sm) 0; margin: 0; list-style: none; }
+  .lane { display: flex; align-items: flex-end; gap: var(--space-md); padding: var(--space-sm) var(--space-md) var(--space-sm) 0; margin: 0; list-style: none; }
 
   .tile { display: block; overflow: hidden; border-radius: var(--radius-soft); background: var(--color-surface); box-shadow: var(--shadow-card); color: inherit; text-decoration: none; transition: transform 200ms var(--ease-out); }
   .tile:hover { transform: translateY(-3px); }
   .tile:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
-  .tile img { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--color-paper-3); }
-
-  /* Proof: score tables and registration statuses, short and wide. */
-  .row--proof .tile { width: 15rem; }
-  .row--proof .tile img { height: 7.5rem; border-bottom: var(--rule-hair) solid var(--color-rule); }
-  .tile-text { display: grid; gap: 1px; padding: var(--space-xs) var(--space-sm); }
-  .tile-text b { overflow: hidden; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
-  .tile-text span { font-size: var(--text-xs); color: var(--color-muted); }
-
-  /* Reviews: each tile has its screenshot's shape (set inline as --w / --h), about the same area for all. */
-  .row--review .tile { width: var(--w); height: var(--h); }
+  .frame { display: block; width: var(--w); height: var(--h); background: var(--color-paper-3); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .tile-text { display: grid; gap: 1px; width: var(--w); padding: var(--space-xs) var(--space-sm); }
+  .tile-text b { font-size: var(--text-sm); font-weight: 600; }
+  .tile-text span { overflow: hidden; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; text-overflow: ellipsis; }
 
   .more { margin-top: var(--space-xl); }
 
   @media (max-width: 40rem) {
-    .row-title { font-size: var(--text-sm); }
-    .row--proof .tile { width: 12.5rem; }
-    .row--proof .tile img { height: 6.25rem; }
-    .row--review .tile { width: calc(var(--w) * 0.8); height: calc(var(--h) * 0.8); }
+    .frame, .tile-text { width: calc(var(--w) * 0.8); }
+    .frame { height: calc(var(--h) * 0.8); }
     .more .btn { width: 100%; }
   }
 
