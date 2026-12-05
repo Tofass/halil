@@ -55,25 +55,28 @@ for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g 
   </div>
 
   <div class="marquee" data-speed="30">
-    <div class="track">
-      {[0, 1].map((copy) => (
-        <ul class="lane" aria-hidden={copy === 1 ? "true" : undefined} role="list">
-          {items.map((c) => (
-            <li>
-              <a class="tile" href={`${page}#${c.id}`} style={c.style} tabindex={copy === 1 ? -1 : undefined} draggable="false">
-                <span class="frame">
-                  <img draggable="false" src={img(c.img)} alt={copy === 1 ? "" : c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" />
-                </span>
-                <span class="tile-text">
-                  <b>{c.label}</b>
-                  <span>{c.sub}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <ul class="lane track" role="list">
+      {items.map((c) => (
+        <li>
+          <a class="tile" href={`${page}#${c.id}`} style={c.style} draggable="false">
+            <span class="frame">
+              <img draggable="false" src={img(c.img)} alt={c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" />
+            </span>
+            <span class="tile-text">
+              <b>{c.label}</b>
+              <span>{c.sub}</span>
+            </span>
+          </a>
+        </li>
       ))}
-    </div>
+      <li class="end">
+        <a class="end-card" href={page} draggable="false">
+          <b>Это не всё</b>
+          <span>Ещё {scores.length + admissions.length + reviews.length - items.length} скриншотов на странице отзывов</span>
+          <span class="end-go">Увидеть больше <Icon name="arrow" /></span>
+        </a>
+      </li>
+    </ul>
   </div>
 
   <div class="container more">
@@ -82,37 +85,49 @@ for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g 
 </section>
 
 <script>
-  // The rows drift right to left on their own; grab a row (mouse or finger) to move it by hand.
-  // Without JavaScript each row is a plain strip you can scroll sideways.
+  // The row drifts right to left on its own, waits at the end, then drifts back. It has a real end:
+  // the last card says there is more on the reviews page. Grab the row (mouse or finger) to move it by hand;
+  // pulled past either end it gives a little and springs back.
+  // Without JavaScript the row is a plain strip you can scroll sideways.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll<HTMLElement>("#results .marquee").forEach((box) => {
     const track = box.querySelector<HTMLElement>(".track")!;
-    const lane = box.querySelector<HTMLElement>(".lane")!;
     const speed = still ? 0 : Number(box.dataset.speed) || 28; // px per second
     box.classList.add("is-live");
 
-    let x = 0, half = lane.offsetWidth, last = performance.now();
+    let x = 0, min = 0, dir = -1, last = performance.now();
     let hover = false, focus = false, resumeAt = 0;
     let down = false, dragging = false, startX = 0, startOffset = 0, pointer = -1;
-    const wrap = () => { if (half > 0) { x %= half; if (x > 0) x -= half; } };
+    const measure = () => { min = Math.min(0, box.clientWidth - track.scrollWidth); };
+    const clamp = (v: number) => Math.max(min, Math.min(0, v));
+    // Past an end the row moves at a third of the finger's speed, so it feels like it hits a wall.
+    const give = (v: number) => (v > 0 ? v / 3 : v < min ? min + (v - min) / 3 : v);
     const paint = () => { track.style.transform = `translate3d(${x}px,0,0)`; };
 
     const tick = (now: number) => {
       const dt = Math.min(now - last, 64) / 1000;
       last = now;
-      if (!down && !hover && !focus && now > resumeAt) x -= speed * dt;
-      wrap();
+      if (!down) {
+        const target = clamp(x);
+        if (target !== x) x += (target - x) * Math.min(1, dt * 10); // spring back after an over-pull
+        else if (!hover && !focus && now > resumeAt && speed) {
+          x = clamp(x + dir * speed * dt);
+          if (x === min || x === 0) { dir = x === min ? 1 : -1; resumeAt = now + 2500; }
+        }
+      }
       paint();
       requestAnimationFrame(tick);
     };
+    measure();
     requestAnimationFrame(tick);
-    new ResizeObserver(() => { half = lane.offsetWidth; }).observe(lane);
+    new ResizeObserver(measure).observe(box);
+    new ResizeObserver(measure).observe(track);
 
     box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hover = true; });
     box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hover = false; });
     box.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
-      down = true; dragging = false; startX = e.clientX; startOffset = x; pointer = e.pointerId;
+      down = true; dragging = false; startX = e.clientX; startOffset = clamp(x); pointer = e.pointerId;
     });
     box.addEventListener("pointermove", (e) => {
       if (!down || e.pointerId !== pointer) return;
@@ -122,7 +137,10 @@ for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g 
         box.setPointerCapture(pointer); // only now, so a plain tap still opens the card
         box.classList.add("is-dragging");
       }
-      if (dragging) { x = startOffset + dx; wrap(); }
+      if (dragging) {
+        x = give(startOffset + dx);
+        dir = dx > 0 ? 1 : -1; // keep drifting the way it was pushed
+      }
     });
     const end = () => {
       if (!down) return;
@@ -143,7 +161,7 @@ for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g 
       const r = (e.target as HTMLElement).getBoundingClientRect(), b = box.getBoundingClientRect();
       if (r.left < b.left + 16) x += b.left + 16 - r.left;
       else if (r.right > b.right - 16) x -= r.right - (b.right - 16);
-      wrap();
+      x = clamp(x);
     });
     box.addEventListener("focusout", () => { focus = false; });
   });
@@ -167,8 +185,8 @@ for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g 
   }
   .marquee.is-dragging { cursor: grabbing; }
   .marquee.is-dragging .tile { pointer-events: none; }
-  .track { display: flex; width: max-content; will-change: transform; }
-  .lane { display: flex; align-items: flex-end; gap: var(--space-md); padding: var(--space-sm) var(--space-md) var(--space-sm) 0; margin: 0; list-style: none; }
+  .track { width: max-content; will-change: transform; }
+  .lane { display: flex; align-items: flex-end; gap: var(--space-md); padding: var(--space-sm) var(--space-lg); margin: 0; list-style: none; }
 
   .tile { display: block; overflow: hidden; border-radius: var(--radius-soft); background: var(--color-surface); box-shadow: var(--shadow-card); color: inherit; text-decoration: none; transition: transform 200ms var(--ease-out); }
   .tile:hover { transform: translateY(-3px); }
@@ -179,11 +197,21 @@ for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g 
   .tile-text b { font-size: var(--text-sm); font-weight: 600; }
   .tile-text span { overflow: hidden; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; text-overflow: ellipsis; }
 
+  /* The last card: the row ends here, and the rest is on the reviews page. */
+  .end-card { display: grid; align-content: end; gap: var(--space-2xs); width: 13rem; height: 12rem; padding: var(--space-md); border-radius: var(--radius-soft); background: var(--color-accent); color: var(--color-accent-ink); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
+  .end-card:hover { background: var(--color-accent-2); }
+  .end-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .end-card b { font-family: var(--font-display, inherit); font-size: var(--text-lg); font-weight: 400; }
+  .end-card > span { font-size: var(--text-sm); color: color-mix(in oklch, var(--color-accent-ink) 80%, transparent); }
+  .end-card .end-go { display: inline-flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-xs); font-weight: 600; color: var(--color-accent-ink); }
+  .end-card svg { width: 16px; height: 16px; }
+
   .more { margin-top: var(--space-xl); }
 
   @media (max-width: 40rem) {
     .frame, .tile-text { width: calc(var(--w) * 0.8); }
     .frame { height: calc(var(--h) * 0.8); }
+    .end-card { width: 11rem; height: 10rem; }
     .more .btn { width: 100%; }
   }
 
