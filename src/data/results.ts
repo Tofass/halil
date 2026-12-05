@@ -4,16 +4,17 @@
 
 export type Shot = { id: string; img: string; w: number; h: number };
 
-export type Score = Shot & { score: string };
+// period: how long the student studied with Fahri before this result, as the owner gave it.
+export type Score = Shot & { score: string; period: string };
 
 /** TR-YÖS score reports (ÖSYM result tables) of the owner's students, highest first on the page. */
 export const scores: Score[] = [
-  { id: "score-6", score: "378,5", img: "score-6.webp", w: 900, h: 366 },
-  { id: "score-5", score: "308,6", img: "score-5.webp", w: 900, h: 362 },
-  { id: "score-4", score: "304,5", img: "score-4.webp", w: 900, h: 297 },
-  { id: "score-3", score: "224,8", img: "score-3.webp", w: 900, h: 362 },
-  { id: "score-2", score: "219,4", img: "score-2.webp", w: 900, h: 366 },
-  { id: "score-1", score: "206,0", img: "score-1.webp", w: 839, h: 341 },
+  { id: "score-6", period: "За полгода занятий", score: "378,5", img: "score-6.webp", w: 900, h: 366 },
+  { id: "score-5", period: "За 2 месяца занятий", score: "308,6", img: "score-5.webp", w: 900, h: 362 },
+  { id: "score-4", period: "За 2 месяца занятий", score: "304,5", img: "score-4.webp", w: 900, h: 297 },
+  { id: "score-3", period: "За 1,5 месяца занятий", score: "224,8", img: "score-3.webp", w: 900, h: 362 },
+  { id: "score-2", period: "За 1,5 месяца занятий", score: "219,4", img: "score-2.webp", w: 900, h: 366 },
+  { id: "score-1", period: "За 4 месяца подготовки", score: "206,0", img: "score-1.webp", w: 839, h: 341 },
 ];
 
 export type Admission = Shot & { program: string; original: string };

@@ -21,8 +21,8 @@ const groups: Record<(typeof sections)[number]["id"], { kind: "score" | "admit" 
     items: scores.map((s) => ({
       id: s.id, img: s.img, w: s.w, h: s.h,
       alt: `Таблица результатов TR-YÖS: ${s.score} балла`,
-      caption: `Результат TR-YÖS: ${s.score} балла`,
-      label: `${s.score} балла`, sub: "TR-YÖS",
+      caption: `Результат TR-YÖS: ${s.score} балла. ${s.period}.`,
+      label: `${s.score} балла`, sub: s.period,
     })),
   },
   admissions: {
