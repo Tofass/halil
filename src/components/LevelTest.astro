@@ -1,15 +1,11 @@
 ---
 import Icon from "./Icon.astro";
-import { questions, levels } from "../data/leveltest";
-import { requestOptions } from "../data/packages";
+import { questions } from "../data/leveltest";
 import { url } from "../data/site";
 
-const options = Object.fromEntries(requestOptions.map((o) => [o.id, { label: o.label, price: o.price }]));
 // The answer key stays in the page data: this is a self-check, not an exam.
 const payload = JSON.stringify({
   questions: questions.map((q) => ({ ...q, img: q.img ? url(q.img) : undefined })),
-  levels,
-  options,
 });
 const letters = ["A", "B", "C", "D", "E"];
 const first = questions[0];
@@ -17,8 +13,8 @@ const first = questions[0];
 <section class="level" id="level" aria-labelledby="level-title">
   <div class="container level-grid">
     <div class="level-head" data-reveal>
-      <h2 id="level-title">Какой у вас уровень? Узнайте за 2 минуты</h2>
-      <p>Восемь коротких задач по логике и математике, как на TR-YÖS. Результат — ориентир, не официальный балл.</p>
+      <h2 id="level-title">Попробуйте задачи TR-YÖS за 2 минуты</h2>
+      <p>Восемь коротких задач по логике и математике, как на TR-YÖS. Это не официальный балл и не оценка уровня.</p>
     </div>
 
     <div class="lt" data-lt={payload} data-reveal>
@@ -40,12 +36,10 @@ const first = questions[0];
       </div>
 
       <div class="lt-result" aria-live="polite" hidden>
-        <p class="lt-score"></p>
-        <h3 class="lt-level"></h3>
-        <p class="lt-text"></p>
-        <div class="lt-pick"><span></span><b></b></div>
+        <h3 class="lt-score"></h3>
+        <p class="lt-text">Это короткий тест из 8 задач, он не определяет уровень подготовки. Если хотите готовиться к TR-YÖS или поступать в Турцию, напишите нам: расскажем, как проходят занятия, и подскажем подходящий вариант.</p>
         <div class="lt-actions">
-          <a class="btn btn--primary lt-cta" href="#contacts">Оставить заявку <Icon name="arrow" /></a>
+          <a class="btn btn--primary lt-cta" href="#contacts" data-pack="consult">Получить консультацию <Icon name="arrow" /></a>
           <button class="btn lt-again" type="button">Пройти заново</button>
         </div>
       </div>
@@ -55,11 +49,8 @@ const first = questions[0];
 
 <script>
   type Q = { q: string; options: string[]; answer: number; img?: string; alt?: string };
-  type L = { min: number; title: string; text: string; pack: string };
   const root = document.querySelector<HTMLElement>(".lt")!;
-  const { questions, levels, options } = JSON.parse(root.dataset.lt!) as {
-    questions: Q[]; levels: L[]; options: Record<string, { label: string; price: string }>;
-  };
+  const { questions } = JSON.parse(root.dataset.lt!) as { questions: Q[] };
   const letters = ["A", "B", "C", "D", "E"];
 
   const count = root.querySelector<HTMLElement>(".lt-count")!;
@@ -125,19 +116,13 @@ const first = questions[0];
   });
 
   function finish() {
-    const level = [...levels].reverse().find((l) => score >= l.min)!;
-    const pack = options[level.pack];
     top.hidden = true;
     step.hidden = true;
     optsEl.hidden = true;
     result.hidden = false;
     result.querySelector(".lt-score")!.textContent = `${score} из ${questions.length}`;
-    result.querySelector(".lt-level")!.textContent = level.title;
-    result.querySelector(".lt-text")!.textContent = level.text;
-    result.querySelector(".lt-pick span")!.textContent = pack.label;
-    result.querySelector(".lt-pick b")!.textContent = pack.price;
-    cta.dataset.pack = level.pack;
-    cta.dataset.note = `Мини-тест: ${score} из ${questions.length}, ${level.title.toLowerCase()}.`;
+    // Same text for any score; the score goes into the request message.
+    cta.dataset.note = `Мини-тест: ${score} из ${questions.length}`;
     // The card gets shorter at the result, so bring its top back into view if it slipped under the header.
     if (root.getBoundingClientRect().top < 80) root.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }

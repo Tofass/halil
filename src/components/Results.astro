@@ -4,7 +4,7 @@
 // each signed underneath with what it is. Every card links to reviews.html#<id>, where that item opens straight away.
 import Icon from "./Icon.astro";
 import { admissions, admissionsYear, scores, reviews } from "../data/results";
-import { url } from "../data/site";
+import { url, plural } from "../data/site";
 
 const img = (file: string) => url(`assets/results/${file}`);
 const page = url("reviews.html");
@@ -43,13 +43,14 @@ const groups: Card[][] = [
 // Take one from each group in turn, so the kinds alternate along the row.
 const items: Card[] = [];
 for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g of groups) if (g[i]) items.push(g[i]);
+const more = scores.length + admissions.length + reviews.length - items.length;
 ---
 <section class="section section--band" id="results" aria-labelledby="results-title">
   <div class="container">
     <div class="head" data-reveal>
       <h2 id="results-title">Результаты и отзывы</h2>
       <p>
-        Баллы TR-YÖS наших учеников, {admissions.length} зачислений на {admissionsYear} год и {reviews.length} отзывов — всё скриншотами, без пересказа. Нажмите на карточку, чтобы открыть её целиком.
+        Баллы TR-YÖS наших учеников, {admissions.length} {plural(admissions.length, ["зачисление", "зачисления", "зачислений"])} на {admissionsYear} год и {reviews.length} {plural(reviews.length, ["отзыв", "отзыва", "отзывов"])} — всё скриншотами, без пересказа. Нажмите на карточку, чтобы открыть её целиком.
       </p>
     </div>
   </div>
@@ -72,7 +73,7 @@ for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) for (const g 
       <li class="end">
         <a class="end-card" href={page} draggable="false">
           <b>Это не всё</b>
-          <span>Ещё {scores.length + admissions.length + reviews.length - items.length} скриншотов на странице отзывов</span>
+          <span>Ещё {more} {plural(more, ["скриншот", "скриншота", "скриншотов"])} на странице отзывов</span>
           <span class="end-go">Увидеть больше <Icon name="arrow" /></span>
         </a>
       </li>

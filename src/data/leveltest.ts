@@ -1,4 +1,4 @@
-/** Mini level test. A reference point only, not an official TR-YÖS score. */
+/** Mini test: eight TR-YÖS-style tasks. Not an official score and not a level assessment. */
 export type Question = { q: string; options: string[]; answer: number; img?: string; alt?: string };
 
 export const questions: Question[] = [
@@ -20,28 +20,4 @@ export const questions: Question[] = [
     alt: "Правильный шестиугольник KLMNPR, диагонали KN и MP пересекаются в S, закрашена часть KSML",
   },
   { q: "a : b = 2 : 3 и a = 8. Чему равно b?", options: ["10", "12", "14", "16"], answer: 1 },
-];
-
-export type Level = { min: number; title: string; text: string; pack: string };
-
-/** Highest matching `min` wins. `pack` is an id from packages.ts. */
-export const levels: Level[] = [
-  {
-    min: 0,
-    title: "Базовый уровень",
-    text: "Есть над чем поработать, и это нормально для старта. В мини-группе разберём основы и выстроим план до экзамена.",
-    pack: "prep",
-  },
-  {
-    min: 4,
-    title: "Средний уровень",
-    text: "База есть. Не хватает системы и практики на время. Пробные тесты и разбор ошибок закроют пробелы.",
-    pack: "prep",
-  },
-  {
-    min: 7,
-    title: "Сильный уровень",
-    text: "Логика и математика даются уверенно. Можно параллельно заняться выбором университета и документами.",
-    pack: "admission",
-  },
 ];
