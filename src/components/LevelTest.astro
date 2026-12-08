@@ -9,8 +9,12 @@ const payload = JSON.stringify({
 });
 const letters = ["A", "B", "C", "D", "E"];
 const first = questions[0];
+
+// `joined`: the test closes the "Что нужно знать о TR-YÖS" block, on the same band, with no gap above.
+interface Props { joined?: boolean }
+const { joined = false } = Astro.props;
 ---
-<section class="level" id="level" aria-labelledby="level-title">
+<section class:list={["level", { "section--band level--joined": joined }]} id="level" aria-labelledby="level-title">
   <div class="container level-grid">
     <div class="level-head" data-reveal>
       <h2 id="level-title">Попробуйте задачи TR-YÖS за 2 минуты</h2>

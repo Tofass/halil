@@ -1,9 +1,10 @@
 ---
 import Icon from "./Icon.astro";
-import { url } from "../data/site";
+import { url, plural } from "../data/site";
+import { admissions, admissionsYear } from "../data/results";
 
-// Wording approved by Fahri. Countries live only in the second label, not in the lede.
-const facts = ["Подготовка к TR-YÖS", "Поступили из РФ, Узбекистана, Казахстана и др.", "Поступление и переезд"];
+// Wording approved by Fahri. The middle label links to "Результаты и отзывы"; its count follows the data.
+const admitted = `${admissions.length} ${plural(admissions.length, ["зачисление", "зачисления", "зачислений"])} на ${admissionsYear}`;
 ---
 <section class="hero" aria-labelledby="hero-title">
   <figure class="hero-photo" aria-hidden="true">
@@ -20,7 +21,11 @@ const facts = ["Подготовка к TR-YÖS", "Поступили из РФ,
         <a class="btn btn--primary" href="#contacts">Получить консультацию <Icon name="arrow" /></a>
         <a class="btn btn--light" href="#level">Пройти мини-тест</a>
       </div>
-      <ul class="hero-facts">{facts.map((f) => <li>{f}</li>)}</ul>
+      <ul class="hero-facts">
+        <li>Подготовка к TR-YÖS</li>
+        <li class="hero-fact-link"><a href="#results">{admitted}</a></li>
+        <li>Поступление и переезд</li>
+      </ul>
     </div>
     <p class="hero-caption">Стамбул. Галатский мост и мечеть Йени-Джами</p>
   </div>
