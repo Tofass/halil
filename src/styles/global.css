@@ -96,7 +96,8 @@ body:has(.hero) main { margin-top: calc(-1 * var(--header-h)); }
 /* The admissions label is a link to the results: same pill, the whole pill is clickable. */
 .hero-facts .hero-fact-link { padding: 0; transition: background-color var(--dur-short) var(--ease-out); }
 .hero-facts .hero-fact-link:hover { background: color-mix(in oklab, var(--color-on-photo) 24%, transparent); }
-.hero-fact-link a { display: block; padding: var(--space-xs) var(--space-md); border-radius: inherit; color: inherit; text-decoration: none; }
+.hero-fact-link a { display: flex; align-items: center; gap: var(--space-2xs); padding: var(--space-xs) var(--space-md); border-radius: inherit; color: inherit; text-decoration: none; }
+.hero-fact-link svg { width: 14px; height: 14px; flex: none; }
 .hero-fact-link a:focus-visible { outline: 2px solid var(--color-on-photo); outline-offset: 2px; }
 /* Keeps clear of the floating Telegram and WhatsApp buttons in the bottom right corner. */
 .hero-caption { position: absolute; right: calc(var(--space-md) + 52px + var(--space-md)); bottom: var(--space-lg); font-size: var(--text-xs); opacity: 0.8; }
