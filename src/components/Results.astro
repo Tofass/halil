@@ -14,7 +14,7 @@ type Card = { id: string; img: string; w: number; h: number; alt: string; label:
 // Every tile takes the shape of its screenshot and about the same area, so no tile is much bigger than the next.
 // The shape is held between 0.6 and 1.5 (height / width): a screenshot outside that range sits whole inside its tile with a margin.
 // The image itself is never cropped.
-const AREA = 135; // rem²
+const AREA = 165; // rem²
 const size = (w: number, h: number) => {
   const r = Math.min(1.5, Math.max(0.6, h / w));
   return `--w: ${Math.sqrt(AREA / r).toFixed(2)}rem; --h: ${Math.sqrt(AREA * r).toFixed(2)}rem`;
@@ -23,13 +23,13 @@ const size = (w: number, h: number) => {
 const pick = <T extends { id: string }>(list: T[], ids: string[]) => ids.map((id) => list.find((x) => x.id === id)!);
 
 const groups: Card[][] = [
-  pick(scores, ["score-6", "score-5", "score-4"]).map((s) => ({
+  pick(scores, ["score-6", "score-5"]).map((s) => ({
     ...s, alt: `Результат TR-YÖS: ${s.score} балла, ${s.period.toLowerCase()}`, label: `TR-YÖS: ${s.score} балла`, sub: s.period, style: size(s.w, s.h),
   })),
-  pick(admissions, ["admit-2", "admit-6", "admit-1"]).map((a) => ({
+  pick(admissions, ["admit-2", "admit-6"]).map((a) => ({
     ...a, alt: `Статус «ONAYLANDI» для программы ${a.original}`, label: "Одобрение", sub: `${a.program} · ${admissionsYear}`, style: size(a.w, a.h),
   })),
-  pick(reviews, ["review-14", "review-7", "review-11"]).map((r) => ({
+  pick(reviews, ["review-14", "review-11"]).map((r) => ({
     ...r, alt: `Отзыв ученика о подготовке к TR-YÖS: ${r.text}`, label: "Отзыв", sub: "Подготовка к TR-YÖS", style: size(r.w, r.h),
   })),
   pick(reviews, ["uni-1", "uni-6"]).map((r) => ({
@@ -199,7 +199,7 @@ const more = scores.length + admissions.length + reviews.length - items.length;
   .tile-text span { overflow: hidden; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; text-overflow: ellipsis; }
 
   /* The last card: the row ends here, and the rest is on the reviews page. */
-  .end-card { display: grid; align-content: end; gap: var(--space-2xs); width: 13rem; height: 12rem; padding: var(--space-md); border-radius: var(--radius-soft); background: var(--color-accent); color: var(--color-accent-ink); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
+  .end-card { display: grid; align-content: end; gap: var(--space-2xs); width: 14rem; height: 13rem; padding: var(--space-md); border-radius: var(--radius-soft); background: var(--color-accent); color: var(--color-accent-ink); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
   .end-card:hover { background: var(--color-accent-2); }
   .end-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
   .end-card b { font-family: var(--font-display, inherit); font-size: var(--text-lg); font-weight: 400; }
@@ -212,7 +212,7 @@ const more = scores.length + admissions.length + reviews.length - items.length;
   @media (max-width: 40rem) {
     .frame, .tile-text { width: calc(var(--w) * 0.8); }
     .frame { height: calc(var(--h) * 0.8); }
-    .end-card { width: 11rem; height: 10rem; }
+    .end-card { width: 11.5rem; height: 10.5rem; }
     .more .btn { width: 100%; }
   }
 
