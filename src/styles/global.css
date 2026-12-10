@@ -381,7 +381,8 @@ figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(
 .footer-bottom { margin-top: var(--space-2xl); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
 .footer-bottom p { max-width: none; }
 .footer-legal { display: flex; gap: var(--space-md); margin-right: auto; }
-.footer-legal a:hover { color: var(--color-accent); }
+.footer-legal a:hover, .consent-link:hover { color: var(--color-accent); }
+.consent-link { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 60rem) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-brand { grid-column: 1 / -1; } }
 
 /* Inner pages: questions by topic, the legal texts, the missing page. */

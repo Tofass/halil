@@ -1,7 +1,8 @@
 ---
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
-import { nav, socials, WA_LINK, TG_LINK, url, canonicalPath } from "../data/site";
+import CookieConsent from "../components/CookieConsent.astro";
+import { nav, socials, GA_ID, WA_LINK, TG_LINK, url, canonicalPath } from "../data/site";
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
@@ -109,6 +110,7 @@ const year = new Date().getFullYear();
           <p class="footer-legal">
             <a href={url("privacy.html")}>Конфиденциальность</a>
             <a href={url("terms.html")}>Условия услуг</a>
+            {GA_ID && <button class="consent-link" type="button" data-consent-open>Настройки cookie</button>}
           </p>
           <p>Зачисление не гарантируется: решение принимает университет.</p>
         </div>
@@ -121,6 +123,8 @@ const year = new Date().getFullYear();
     <a class="wa-float" href={WA_LINK} target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp">
       <Icon name="whatsapp" />
     </a>
+
+    <CookieConsent />
 
     <script>
       const body = document.body;

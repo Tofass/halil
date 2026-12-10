@@ -1,0 +1,100 @@
+---
+import { GA_ID, url } from "../data/site";
+---
+{GA_ID && (
+  <div class="consent" id="cookie-consent" data-ga-id={GA_ID} role="region" aria-label="Cookie" hidden>
+    <p class="consent-title">Cookie и аналитика</p>
+    <p class="consent-text">
+      Мы используем Google Analytics, чтобы понимать, какие страницы читают. Для этого он сохраняет cookie.
+      Без вашего согласия аналитика не загружается.
+      <a href={url("privacy.html#cookies")}>Подробнее</a>
+    </p>
+    <div class="consent-actions">
+      <button class="btn" type="button" data-consent="denied">Отклонить</button>
+      <button class="btn btn--primary" type="button" data-consent="granted">Принять</button>
+    </div>
+  </div>
+)}
+
+<script>
+  const KEY = "fahriyos-consent";
+  const box = document.getElementById("cookie-consent");
+  const win = window as any;
+
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const write = (v: string) => { try { localStorage.setItem(KEY, v); } catch {} };
+
+  function loadAnalytics(id: string) {
+    if (win.__gaLoaded) { win["ga-disable-" + id] = false; return; }
+    win.__gaLoaded = true;
+    win.dataLayer = win.dataLayer || [];
+    win.gtag = function () { win.dataLayer.push(arguments); };
+    // Analytics only: advertising storage and ad personalization stay off.
+    win.gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    win.gtag("js", new Date());
+    win.gtag("config", id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    document.head.appendChild(s);
+  }
+
+  function removeGaCookies() {
+    const parts = location.hostname.split(".");
+    const domains = [location.hostname];
+    for (let i = 0; i < parts.length - 1; i++) domains.push("." + parts.slice(i).join("."));
+    document.cookie.split(";").forEach((c) => {
+      const name = c.split("=")[0].trim();
+      if (!/^_ga(_|$)/.test(name)) return;
+      domains.forEach((d) => {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${d}`;
+      });
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+    });
+  }
+
+  if (box) {
+    const id = box.dataset.gaId!;
+    const show = () => { box.hidden = false; box.querySelector<HTMLButtonElement>("[data-consent='granted']")?.focus({ preventScroll: true }); };
+    const hide = () => { box.hidden = true; };
+
+    const saved = read();
+    if (saved === "granted") loadAnalytics(id);
+    else if (saved !== "denied") show();
+
+    box.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const granted = b.dataset.consent === "granted";
+        write(granted ? "granted" : "denied");
+        if (granted) loadAnalytics(id);
+        else { win["ga-disable-" + id] = true; removeGaCookies(); }
+        hide();
+      }),
+    );
+
+    document.addEventListener("click", (e) => {
+      if ((e.target as Element).closest("[data-consent-open]")) show();
+    });
+  }
+</script>
+
+<style>
+  .consent {
+    position: fixed; z-index: var(--z-toast); left: var(--space-md); right: var(--space-md); bottom: var(--space-md);
+    max-width: 28rem; padding: var(--space-lg); display: grid; gap: var(--space-xs);
+    background: var(--color-surface); color: var(--color-ink); border-radius: var(--radius-card); box-shadow: var(--shadow-card), 0 0 0 1px var(--color-rule);
+  }
+  .consent[hidden] { display: none; }
+  .consent-title { font: 400 var(--text-lg)/1.25 var(--font-display); }
+  .consent-text { font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
+  .consent-text a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .consent-text a:hover { color: var(--color-accent); }
+  .consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); margin-top: var(--space-2xs); }
+  .consent-actions .btn { min-height: 46px; padding: 0 var(--space-md); font-size: var(--text-sm); }
+  @media (min-width: 40.0625rem) { .consent { left: var(--space-lg); bottom: var(--space-lg); } }
+</style>
