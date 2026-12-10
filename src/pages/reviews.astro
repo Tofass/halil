@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { admissions, admissionsYear, scores, byTopic, sections, type Review } from "../data/results";
 import { WA_LINK, url } from "../data/site";
+import { nbsp } from "../lib/typograf.mjs";
 
 const img = (file: string) => url(`assets/results/${file}`);
 
@@ -60,7 +61,7 @@ const groups: Record<(typeof sections)[number]["id"], { kind: "score" | "admit" 
             <ul class={`shots shots--${g.kind}`} role="list">
               {g.items.map((it) => (
                 <li>
-                  <a class="shot" id={it.id} href={img(it.img)} data-shot data-caption={it.caption}>
+                  <a class="shot" id={it.id} href={img(it.img)} data-shot data-caption={nbsp(it.caption)}>
                     <span class="shot-pic" data-long={g.kind === "review" && it.h / it.w > 1.3 ? "" : undefined}>
                       <img src={img(it.img)} alt={it.alt} width={it.w} height={it.h} loading="lazy" decoding="async" />
                     </span>
@@ -114,7 +115,9 @@ const groups: Record<(typeof sections)[number]["id"], { kind: "score" | "admit" 
       const thumb = link.querySelector("img")!;
       pic.src = link.href;
       pic.alt = thumb.alt;
-      caption.textContent = link.dataset.caption ?? "";
+      // TR-YÖS stays on one line, as in the page text.
+      caption.replaceChildren(...(link.dataset.caption ?? "").split("TR-YÖS").flatMap((t, k) =>
+        k ? [Object.assign(document.createElement("span"), { className: "nw", textContent: "TR-YÖS" }), t] : [t]));
       count.textContent = `${index + 1} / ${links.length}`;
       body.scrollTop = 0;
       history.replaceState(null, "", `#${link.id}`);
