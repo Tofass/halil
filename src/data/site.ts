@@ -10,7 +10,7 @@ export const TG_CHANNEL = "https://t.me/tryosfahri";
  * Google Analytics 4 Measurement ID, for example "G-ABC123XYZ9".
  * While empty, no analytics script is loaded and the cookie banner is not shown.
  */
-export const GA_ID = "";
+export const GA_ID = "G-JLMSNYBMRT";
 
 export const socials = [
   { name: "WhatsApp", href: WA_LINK, icon: "whatsapp" },
