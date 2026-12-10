@@ -1,7 +1,8 @@
 ---
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
-import { nav, socials, WA_LINK, url } from "../data/site";
+import CookieConsent from "../components/CookieConsent.astro";
+import { nav, socials, GA_ID, WA_LINK, url } from "../data/site";
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
@@ -113,6 +114,7 @@ const year = new Date().getFullYear();
         <p class="footer-legal">
           <a href={url("privacy.html")}>Конфиденциальность</a>
           <a href={url("terms.html")}>Условия</a>
+          {GA_ID && <button class="consent-link" type="button" data-consent-open>Настройки cookie</button>}
         </p>
         <p>Зачисление не гарантируется: решение принимает университет.</p>
       </div>
@@ -121,6 +123,8 @@ const year = new Date().getFullYear();
     <a class="tg-float" href={WA_LINK} target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp">
       <Icon name="whatsapp" />
     </a>
+
+    <CookieConsent />
 
     <script>
       const root = document.documentElement;
@@ -224,7 +228,8 @@ const year = new Date().getFullYear();
       .footer-bottom { margin-top: var(--space-600); padding-top: var(--space-200); border-top: 1px solid var(--plate-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-75); font-size: 12px; color: var(--plate-muted); }
       .footer-legal { display: flex; gap: var(--space-200); margin-right: auto; }
       .footer-legal a { text-underline-offset: var(--space-50); }
-      .footer-legal a:hover { color: var(--plate-ink); }
+      .footer-legal a:hover, .consent-link:hover { color: var(--plate-ink); }
+      .consent-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: var(--space-50); }
       @media (max-width: 860px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
 
       .tg-float {
