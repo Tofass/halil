@@ -18,7 +18,7 @@ const { joined = false } = Astro.props;
   <div class="container level-grid">
     <div class="level-head" data-reveal>
       <h2 id="level-title">Попробуйте задачи TR-YÖS за 2 минуты</h2>
-      <p>Восемь задач, похожих на задания TR-YÖS. Посмотрите, какие вопросы бывают на экзамене и как они выглядят. Это знакомство с форматом, а не оценка уровня.</p>
+      <p>Восемь задач, <mark class="pill-mark">похожих на задания&nbsp;TR-YÖS</mark>. Посмотрите, какие вопросы бывают на экзамене и как они выглядят. Это <mark class="pill-mark">знакомство с форматом</mark>, а не оценка уровня.</p>
     </div>
 
     <div class="lt" data-lt={payload} data-reveal>
@@ -41,7 +41,7 @@ const { joined = false } = Astro.props;
 
       <div class="lt-result" aria-live="polite" hidden>
         <h3 class="lt-score"></h3>
-        <p class="lt-text">Если хотите готовиться к TR-YÖS или поступать в Турцию, напишите нам: расскажем, как проходят занятия, и подскажем подходящий вариант.</p>
+        <p class="lt-text">Если хотите готовиться к TR-YÖS или поступать в Турцию, <mark class="pill-mark">напишите нам</mark>: расскажем, как проходят занятия, и подскажем подходящий вариант.</p>
         <div class="lt-actions">
           <a class="btn btn--primary lt-cta" href="#contacts" data-pack="consult">Получить консультацию <Icon name="arrow" /></a>
           <button class="btn lt-again" type="button">Пройти заново</button>
